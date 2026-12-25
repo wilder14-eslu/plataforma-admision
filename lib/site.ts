@@ -2,9 +2,9 @@
 export const SITE = {
   name: "Cumbre",
   tagline: "Admisión UNASAM y Beca 18",
-  owner: "[Completar: nombre del responsable]",
-  address: "[Completar: domicilio del responsable]",
-  email: "[Completar: correo de contacto]",
+  owner: "Wilder Espinoza Luna",
+  address: "San Luis, Áncash, Perú",
+  email: "esluwilder@outlook.com",
   // Número del bot de WhatsApp y su identificador en Meta. No son secretos. Al cambiar de número, cambia los dos.
   whatsapp: "15556700589", whatsappId: "1574006719119881", whatsappTest: true,
   consentVersion: "2026-12-25",

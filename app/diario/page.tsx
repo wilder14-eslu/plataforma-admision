@@ -4,6 +4,7 @@ import type { ExamType, Task } from "@/lib/types";
 import { useBank, useSession } from "@/components/session";
 import { DailyChat } from "@/components/daily-chat";
 import { DailyForm } from "@/components/daily-form";
+import { WhatsApp } from "@/components/whatsapp";
 import { useAgenda } from "@/components/use-agenda";
 import { calendarFile, courseText, googleLink, typeName, whenText } from "@/lib/daily";
 
@@ -29,6 +30,7 @@ export default function Daily() {
           <details className="menu"><summary>Opciones</summary><div className="row"><button onClick={() => { setOpen(t); scrollTo(0, 0); }}>Resolver ahora</button>{!due.includes(t) && <a className="btn" href={googleLink(t, url)} target="_blank" rel="noreferrer">Google Calendar</a>}<button onClick={() => remove(t)}>Quitar</button></div></details></li>)}</ul>
         {next.length > 12 && <p className="mut sm">Y {next.length - 12} más.</p>}
         {next.length > 0 && <><h3 style={{ margin: "22px 0 8px" }}>Aviso en tu celular</h3><p>Pásalas a tu calendario y te avisará a la hora, aunque la web esté cerrada.</p><button onClick={download}>Agregar todas al calendario</button></>}
+        <WhatsApp />
       </section>
     </div>
   </>;

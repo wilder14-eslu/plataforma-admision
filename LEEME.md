@@ -67,6 +67,22 @@ Usa Amazon Bedrock y gasta los créditos de la cuenta. Si no lo conectas, el asi
 - **Fecha límite:** se apaga solo después del 12/03/2027 (`LAST_DAY` en `server/tutor.ts`), antes de que venza el plan gratuito.
 - **Material:** `server/corpus.json` reúne resoluciones, temarios, el reglamento de UNASAM y las bases de Beca 18.
 
+## Bot de WhatsApp (opcional)
+
+Usa la API oficial de Meta. Sin tarjeta en Meta no puede cobrar: al llegar a 1000 respuestas en el mes deja de enviar.
+
+1. Guarda tres secretos en AWS (cada comando pide el valor sin mostrarlo). Repite con el entorno que uses:
+
+       aws amplifygen3 var set WA_TOKEN --secret --env production
+       aws amplifygen3 var set WA_APP_SECRET --secret --env production
+       aws amplifygen3 var set WA_VERIFY_TOKEN --secret --env production
+
+2. Vuelve a publicar. En Meta, webhook: `https://TU-DIRECCION/api/whatsapp` y el mismo WA_VERIFY_TOKEN. Suscribe el campo `messages`.
+3. Meta solo entrega mensajes reales si la app está publicada, y para publicarla pide la política de privacidad.
+
+- El número y su identificador están en `lib/site.ts`. Con un número propio, pon `whatsappTest: false`.
+- Las imágenes de `public/wa/` son copias en PNG: WhatsApp no muestra WebP como foto. Si corriges una captura, vuelve a generar la copia.
+
 ## Copia de seguridad
 
 Saca una copia semanal de la base y guárdala fuera de OneDrive compartido. Borra las de más de un mes: así lo promete la política de privacidad.

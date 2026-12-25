@@ -16,6 +16,9 @@ export interface Store {
   tasks(): Promise<Task[]>;
   addTasks(t: Task[]): Promise<void>;
   deleteTask(id: string): Promise<void>;
+  waLink(): Promise<WaLink | null>;
+  waCreate(permiso: "MAYOR" | "APODERADO"): Promise<WaLink>;
+  waRemove(): Promise<void>;
   favorites(): Promise<number[]>;
   setFavorite(id: number, on: boolean): Promise<void>;
   notes(): Promise<Note[]>;
@@ -27,6 +30,7 @@ export interface Store {
   wipe(): Promise<void>;
 }
 
+export type WaLink = { code: string; number: string | null; at: number };
 export const readLocal = <T,>(key: string, fallback: T): T => {
   try { const v = localStorage.getItem(key); return v ? (JSON.parse(v) as T) : fallback; } catch { return fallback; }
 };
@@ -48,6 +52,7 @@ export function localStore(user: string): Store {
     },
     tasks: () => get("practicas", []), addTasks: async (t) => set("practicas", [...(await get<Task[]>("practicas", [])), ...t]),
     deleteTask: async (id) => set("practicas", (await get<Task[]>("practicas", [])).filter((x) => x.id !== id)),
+    waLink: async () => null, waCreate: async () => { throw new Error("Solo con servidor"); }, waRemove: async () => {},
     favorites: () => get("favoritos", []),
     setFavorite: async (id, on) => { const f = (await get<number[]>("favoritos", [])).filter((x) => x !== id); await set("favoritos", on ? [...f, id] : f); },
     notes: () => get("notas", []),
@@ -118,6 +123,16 @@ export function amplifyStore(): Store {
     },
     async addTasks(t) { await must(db.from("practica_programada").insert(t.map((x) => ({ id_practica: x.id, tipo: x.type, cursos: x.courses, tema: x.topic, fecha: x.date, hora: x.time, cantidad: x.n })))); },
     async deleteTask(id) { await must(db.from("practica_programada").delete().eq("id_practica", id)); },
+    async waLink() {
+      const r = await must<{ codigo: string; numero: string | null; fec_codigo: string }[]>(db.from("vinculo_whatsapp").select("codigo,numero,fec_codigo").limit(1));
+      return r[0] ? { code: r[0].codigo, number: r[0].numero, at: +new Date(r[0].fec_codigo) } : null;
+    },
+    async waCreate(permiso) {
+      await must(db.from("vinculo_whatsapp").delete().neq("codigo", ""));
+      const r = await must<{ codigo: string; fec_codigo: string }[]>(db.from("vinculo_whatsapp").insert({ aviso: SITE.consentVersion, permiso }).select("codigo,fec_codigo"));
+      return { code: r[0].codigo, number: null, at: +new Date(r[0].fec_codigo) };
+    },
+    async waRemove() { await must(db.from("vinculo_whatsapp").delete().neq("codigo", "")); },
     async favorites() { return (await must<{ id_pregunta: number }[]>(db.from("favorito").select("id_pregunta"))).map((x) => x.id_pregunta); },
     async setFavorite(id, on) {
       if (!on) { await must(db.from("favorito").delete().eq("id_pregunta", id)); return; }

@@ -27,3 +27,5 @@ export type Plan = {
   sim: "CORTO" | "COMPLETO"; done: string[];
 };
 export type Note = { id: string; resource: string; page: number | null; text: string; at: number };
+/** Práctica programada por el alumno: qué cursos, qué día y a qué hora. */
+export type Task = { id: string; type: ExamType; courses: string[]; topic: string | null; date: string; time: string; n: number };

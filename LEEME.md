@@ -15,7 +15,7 @@ Abre http://localhost:3000. Sin servidor funciona en modo de prueba: basta un co
 
 | Carpeta | Contenido |
 |---|---|
-| `app/` | Páginas: inicio, simulador, plan, progreso, biblioteca, asistente, cuenta, privacidad, restablecer |
+| `app/` | Páginas: inicio, simulador, plan, progreso, biblioteca, asistente, diario (práctica programada con el bot), cuenta, privacidad, restablecer |
 | `components/` | Ingreso, examen, reporte, calculadora de Beca 18 |
 | `lib/` | Pronóstico, plan, banco de preguntas, repaso espaciado, asistente, guardado de datos |
 | `migrations/` | Tablas y reglas de acceso (SQL) |

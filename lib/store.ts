@@ -1,4 +1,4 @@
-import type { Attempt, BecaData, ExamType, Note, Plan, Profile } from "./types";
+import type { Attempt, BecaData, ExamType, Note, Plan, Profile, Task } from "./types";
 import type { Bank } from "./bank";
 import { score } from "./stats";
 import { backend, hasBackend } from "./backend";
@@ -13,6 +13,9 @@ export interface Store {
   plans(): Promise<Partial<Record<ExamType, Plan>>>;
   savePlan(t: ExamType, p: Plan): Promise<void>;
   setDone(t: ExamType, date: string, done: boolean): Promise<void>;
+  tasks(): Promise<Task[]>;
+  addTasks(t: Task[]): Promise<void>;
+  deleteTask(id: string): Promise<void>;
   favorites(): Promise<number[]>;
   setFavorite(id: number, on: boolean): Promise<void>;
   notes(): Promise<Note[]>;
@@ -43,6 +46,8 @@ export function localStore(user: string): Store {
       const all = await get<Partial<Record<ExamType, Plan>>>("plan", {}), p = all[t]; if (!p) return;
       await set("plan", { ...all, [t]: { ...p, done: on ? [...new Set([...p.done, date])] : p.done.filter((x) => x !== date) } });
     },
+    tasks: () => get("practicas", []), addTasks: async (t) => set("practicas", [...(await get<Task[]>("practicas", [])), ...t]),
+    deleteTask: async (id) => set("practicas", (await get<Task[]>("practicas", [])).filter((x) => x.id !== id)),
     favorites: () => get("favoritos", []),
     setFavorite: async (id, on) => { const f = (await get<number[]>("favoritos", [])).filter((x) => x !== id); await set("favoritos", on ? [...f, id] : f); },
     notes: () => get("notas", []),
@@ -50,7 +55,7 @@ export function localStore(user: string): Store {
     deleteNote: async (id) => set("notas", (await get<Note[]>("notas", [])).filter((x) => x.id !== id)),
     reading: () => get("lectura", {}), setReading: async (r, p) => set("lectura", { ...(await get("lectura", {})), [r]: p }),
     report: async (q, d) => set("reportes", [...(await get<unknown[]>("reportes", [])), { q, d, at: Date.now() }]),
-    wipe: async () => { for (const n of ["perfil", "simulacros", "plan", "favoritos", "notas", "lectura", "reportes"]) writeLocal(k(n), null); },
+    wipe: async () => { for (const n of ["perfil", "simulacros", "plan", "practicas", "favoritos", "notas", "lectura", "reportes"]) writeLocal(k(n), null); },
   };
 }
 
@@ -107,6 +112,12 @@ export function amplifyStore(): Store {
       const { error } = await db.from("sesion_plan").insert({ tipo: t, fecha });
       if (error && error.code !== "23505") throw new Error(error.message);
     },
+    async tasks() {
+      const r = await must<{ id_practica: string; tipo: ExamType; cursos: string[]; tema: string | null; fecha: string; hora: string; cantidad: number }[]>(db.from("practica_programada").select("id_practica,tipo,cursos,tema,fecha,hora,cantidad").order("fecha", { ascending: false }).limit(400));
+      return r.map((x) => ({ id: x.id_practica, type: x.tipo, courses: x.cursos, topic: x.tema, date: x.fecha, time: x.hora.slice(0, 5), n: x.cantidad }));
+    },
+    async addTasks(t) { await must(db.from("practica_programada").insert(t.map((x) => ({ id_practica: x.id, tipo: x.type, cursos: x.courses, tema: x.topic, fecha: x.date, hora: x.time, cantidad: x.n })))); },
+    async deleteTask(id) { await must(db.from("practica_programada").delete().eq("id_practica", id)); },
     async favorites() { return (await must<{ id_pregunta: number }[]>(db.from("favorito").select("id_pregunta"))).map((x) => x.id_pregunta); },
     async setFavorite(id, on) {
       if (!on) { await must(db.from("favorito").delete().eq("id_pregunta", id)); return; }

@@ -12,10 +12,13 @@ import { CAREERS, EXAMS, byReading, pick } from "@/lib/exams";
 import { BECA_DEFAULT, becaCalc } from "@/lib/beca";
 import { forecast } from "@/lib/stats";
 import { dueReview } from "@/lib/review";
+import { useAgenda } from "@/components/use-agenda";
+import { courseText } from "@/lib/daily";
 import { day, daysBetween, iso, monday, sessionQuestions, week } from "@/lib/plan";
 import { writeLocal } from "@/lib/store";
 
 export default function Home() {
+  const { due: daily } = useAgenda();
   const s = useSession(), router = useRouter(), meta = s.profile!.meta, [type, setType] = useState<ExamType>(meta === "BECA18" ? "BECA18" : "UNASAM");
   const { bank, error, retry } = useBank(type), [saved, setSaved] = useState<Running | null>(null), today = iso(new Date()), plan = s.plans[type];
   useEffect(() => { setSaved(loadRunning(s.user!.id)); }, [s.user]);
@@ -35,6 +38,7 @@ export default function Home() {
     {/* Una sola acción principal: lo que conviene hacer ahora. */}
     <div className="pen">{saved
       ? <><h2>Sigue donde te quedaste</h2><p>{Object.keys(saved.a).length} de {saved.ids.length} preguntas respondidas.</p><button className="go" onClick={() => router.push("/simulador?empezar=1")}>Continuar</button></>
+      : daily.length ? <><h2>Te llegó tu práctica de {courseText(daily[0])}</h2><p>{daily[0].n} {daily[0].n === 1 ? "ejercicio" : "ejercicios"}. El bot te espera para corregirlos contigo.</p><Link className="btn go" href="/diario" prefetch={false}>Resolver</Link></>
       : !mine.length ? <><h2>Empieza por saber cómo estás</h2><p>10 preguntas de todos los cursos, {Math.round((10 * EXAMS[type].seconds) / 60)} minutos. Con eso el plan apunta a lo que te falta.</p><button className="go" onClick={() => go(newRun(type, "SIMULACRO", pick(bank.list, 10)))}>Empezar diagnóstico</button></>
       : session ? <><h2>Tu sesión de hoy</h2><p><SessionText o={session} type={type} /></p><button className="go" onClick={() => go(newRun(type, session.kind === "sim" ? "SIMULACRO" : "PRACTICA", sessionQuestions(session, type, bank.list, bank.by, s.history), today))}>Empezar</button></>
       : due.length ? <><h2>Repasa lo que fallaste</h2><p>{due.length === 1 ? "1 pregunta" : `${due.length} preguntas`} para hoy. Repetirlas con días de por medio ayuda a no olvidarlas.</p><button className="go" onClick={() => go(newRun(type, "PRACTICA", due.slice(0, 20).sort((a, b) => byReading(bank.by.get(a)!, bank.by.get(b)!))))}>Repasar</button></>
@@ -48,6 +52,7 @@ export default function Home() {
       <section><h2>También puedes</h2><ul className="todo">
         {due.length > 0 && <li><p><b>Repasar errores</b><br /><span className="mut sm">{due.length} para hoy</span></p><button onClick={() => go(newRun(type, "PRACTICA", due.slice(0, 20)))}>Repasar</button></li>}
         <li><p><b>Practicar un tema</b><br /><span className="mut sm">{bank.list.length} preguntas por curso y dificultad</span></p><Link className="btn" href="/simulador" prefetch={false}>Elegir</Link></li>
+        <li><p><b>Programar práctica diaria</b><br /><span className="mut sm">Tú eliges curso, día y hora</span></p><Link className="btn" href="/diario" prefetch={false}>Programar</Link></li>
         <li><p><b>{plan ? "Ver mi plan" : "Crear mi plan"}</b><br /><span className="mut sm">Según tus días y tus errores</span></p><Link className="btn" href="/plan" prefetch={false}>Abrir</Link></li>
         <li><p><b>Preguntar al asistente</b><br /><span className="mut sm">Puntajes, fechas y soluciones</span></p><Link className="btn" href="/asistente" prefetch={false}>Preguntar</Link></li>
       </ul></section>

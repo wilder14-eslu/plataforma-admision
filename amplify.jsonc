@@ -8,7 +8,7 @@
   },
   "backend": {
     "auth": {
-      "appName": "Plataforma de admisión",
+      "appName": "Plataforma de admision",
       // Este bloque reemplaza los valores por defecto: "enabled" es obligatorio.
       "emailAndPassword": { "enabled": true, "requireEmailVerification": true, "minPasswordLength": 10 },
       // 24 horas para abrir el enlace del correo.

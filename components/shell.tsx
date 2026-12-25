@@ -1,0 +1,53 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+import { useSession } from "./session";
+import { Access } from "./access";
+import { ProfileForm } from "./profile-form";
+import { Mark } from "./logo";
+import { hasBackend } from "@/lib/backend";
+import { SITE } from "@/lib/site";
+
+const I = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+const NAV: [string, string, React.ReactNode][] = [
+  ["/", "Inicio", <path key="i" d="M3 11 12 4l9 7v9h-6v-6H9v6H3z" />],
+  ["/simulador", "Practicar", <g key="p"><circle cx="7" cy="7" r="3.2" /><circle cx="17" cy="7" r="3.2" fill="currentColor" /><circle cx="7" cy="17" r="3.2" fill="currentColor" /><circle cx="17" cy="17" r="3.2" /></g>],
+  ["/plan", "Plan", <path key="l" d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />],
+  ["/progreso", "Progreso", <path key="g" d="m3 18 6-8 4 4 8-10M3 21h18" />],
+  ["/biblioteca", "Biblioteca", <path key="b" d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z" />],
+];
+const MORE = [["/asistente", "Asistente"], ["/cuenta", "Mi cuenta"]];
+const OPEN = ["/restablecer", "/privacidad"];
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const path = usePathname(), s = useSession(), inside = s.status === "in" && s.profile, free = OPEN.includes(path);
+  useEffect(() => { if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js").catch(() => {}); }, []);
+  // prefetch apagado: cada enlace precargado es una solicitud del millón mensual.
+  const link = (h: string, t: string, icon?: React.ReactNode) => <Link key={h} href={h} prefetch={false} aria-current={path === h ? "page" : undefined}>{icon && <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" {...I}>{icon}</svg>}{t}</Link>;
+  let body = children;
+  if (!free) {
+    if (s.status === "loading") body = <p role="status">Cargando tu cuenta...</p>;
+    else if (s.status === "error") body = <><h1>No pudimos cargar tu cuenta</h1><p style={{ marginTop: 12 }}>Revisa tu conexión a internet. Lo que ya guardaste no se pierde.</p><button className="go" onClick={() => void s.refresh()}>Intentar otra vez</button></>;
+    else if (s.status === "out") body = <Access />;
+    else if (!s.profile) body = <><h1>Cuéntanos a qué postulas</h1><p className="mut" style={{ marginTop: 10 }}>Con esto calculamos tu meta y tu plan. Puedes cambiarlo cuando quieras.</p><ProfileForm /></>;
+  }
+  return (
+    <div className={inside && !s.focus ? "hasdock" : ""}>
+      <a className="skip" href="#contenido">Ir al contenido</a>
+      {!s.focus && <header className="top"><div className="w">
+        <Link className="brand" href="/" prefetch={false}><Mark size={42} /><span>{SITE.name}<small>{SITE.tagline}</small></span></Link>
+        {inside && <><nav aria-label="Principal">{[...NAV.map(([h, t]) => [h, t]), ...MORE].map(([h, t]) => link(h, t))}</nav><nav className="mini" aria-label="Cuenta" style={{ marginLeft: "auto" }}><MiniLinks path={path} /></nav></>}
+      </div></header>}
+      {!hasBackend && !s.focus && <div className="note"><p className="w">Modo de prueba: todavía no hay servidor. Los datos se guardan solo en este navegador.</p></div>}
+      {inside && s.offline && !s.focus && <div className="note"><p className="w" role="status">Sin conexión. Puedes practicar con los exámenes que ya guardaste; tus resultados se enviarán después.</p></div>}
+      {inside && s.pending > 0 && !s.focus && <div className="note"><div className="w row"><span>{s.pending === 1 ? "Hay 1 simulacro" : `Hay ${s.pending} simulacros`} sin guardar en tu cuenta.</span><button onClick={() => void s.retry()}>Guardar ahora</button></div></div>}
+      <main className="w" id="contenido" tabIndex={-1} style={{ outline: 0 }}>{body}</main>
+      {!s.focus && <footer className="w mut sm">Preguntas: UNASAM, ordinarios de Área A de 2024-II a 2026-II (claves propuestas, no oficiales), y PRONABEC, Beca 18, convocatorias 2023 a 2025 (clave oficial). Temas, dificultad y soluciones son una propuesta sin revisar por un docente. Este sitio no pertenece a UNASAM ni a PRONABEC. <Link href="/privacidad" prefetch={false}>Política de privacidad</Link>.</footer>}
+      {inside && !s.focus && <nav className="dock" aria-label="Principal">{NAV.map(([h, t, i]) => link(h, t, i))}</nav>}
+    </div>
+  );
+}
+function MiniLinks({ path }: { path: string }) {
+  return <>{MORE.map(([h, t]) => <Link key={h} href={h} prefetch={false} aria-current={path === h ? "page" : undefined}>{t.replace("Mi cuenta", "Cuenta")}</Link>)}</>;
+}

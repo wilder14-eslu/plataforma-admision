@@ -1,0 +1,20 @@
+{
+  "name": "plataforma-admision",
+  "env": { "production": {}, "preview": {} },
+  "deploy": {
+    "install": "npm ci",
+    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "backend": {
+    "auth": {
+      "appName": "Plataforma de admisión",
+      // Este bloque reemplaza los valores por defecto: "enabled" es obligatorio.
+      "emailAndPassword": { "enabled": true, "requireEmailVerification": true, "minPasswordLength": 10 },
+      // 24 horas para abrir el enlace del correo.
+      "emailVerification": { "expiresIn": 86400 },
+      // Sesión de 30 días: menos ingresos y menos correos.
+      "session": { "expiresIn": 2592000 }
+    }
+  }
+}

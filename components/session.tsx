@@ -83,7 +83,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     enterLocal(email) { writeLocal(LOCAL, { id: email.trim().toLowerCase(), email }); void refresh(); },
     async signOut() {
       if (hasBackend) { const { error } = await backend().auth.signOut(); if (error) throw error; } else writeLocal(LOCAL, null);
-      if (user) { writeLocal(copyKey(user.id), null); writeLocal(`adm.${user.id}.enCurso`, null); writeLocal(`adm.${user.id}.diario`, null); if (hasBackend) writeLocal(`adm.${user.id}.lectura`, null); } writeLocal(LAST, null); await refresh();
+      if (user) { writeLocal(copyKey(user.id), null); writeLocal(`adm.${user.id}.enCurso`, null); writeLocal(`adm.${user.id}.diario`, null); writeLocal(`adm.${user.id}.tutor`, null); if (hasBackend) writeLocal(`adm.${user.id}.lectura`, null); } writeLocal(LAST, null); await refresh();
     },
     async saveProfile(p) { await store!.saveProfile(p); setProfile(p); },
     async finish(a) {

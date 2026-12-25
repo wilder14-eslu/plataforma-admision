@@ -1,6 +1,6 @@
 # Cumbre: admisión UNASAM (Área A) y Beca 18
 
-Web en Next.js para AWS Amplify Gen 3 (plan Basic, S/ 0). Todas las páginas son estáticas; el navegador habla con la base mediante la API de datos de Amplify y las reglas por fila separan a cada alumno.
+Web en Next.js para AWS Amplify Gen 3 (plan Basic, S/ 0). Las páginas son estáticas y solo el tutor usa servidor; el navegador habla con la base mediante la API de datos de Amplify y las reglas por fila separan a cada alumno.
 
 ## Probarla en tu PC, sin AWS
 
@@ -18,6 +18,7 @@ Abre http://localhost:3000. Sin servidor funciona en modo de prueba: basta un co
 | `app/` | Páginas: inicio, simulador, plan, progreso, biblioteca, asistente, diario (práctica programada con el bot), cuenta, privacidad, restablecer |
 | `components/` | Ingreso, examen, reporte, calculadora de Beca 18 |
 | `lib/` | Pronóstico, plan, banco de preguntas, repaso espaciado, asistente, guardado de datos |
+| `server/` | Tutor con IA: buscador, filtros y material. No llega al navegador |
 | `migrations/` | Tablas y reglas de acceso (SQL) |
 | `public/` | Capturas, datos de exámenes y solucionarios en PDF |
 | `amplify.jsonc` | Configuración de Amplify: compilación y cuentas |
@@ -51,6 +52,20 @@ Nunca guardes claves de AWS en este proyecto ni las envíes por chat.
 - **Solicitudes:** un millón al mes. Las capturas se guardan un año en el navegador (si corriges una, cámbiale el nombre) y los enlaces no se precargan.
 - **Espacio:** cada alumno tiene un máximo de filas por tabla (`migrations/20261225190000...`).
 - Revisa el uso cada semana con `aws amplifygen3 app get --app plataforma-admision`.
+
+## Tutor con IA (opcional)
+
+Usa Amazon Bedrock y gasta los créditos de la cuenta. Si no lo conectas, el asistente funciona igual, sin IA.
+
+1. Después del primer despliegue, conéctalo a un solo modelo (cambia CUENTA por tu número de cuenta):
+
+       aws amplifygen3 integration connect bedrock --name tutor --app plataforma-admision --arn arn:aws:bedrock:us-east-1:CUENTA:inference-profile/us.amazon.nova-2-lite-v1:0 --env preview
+
+2. Vuelve a desplegar: `aws amplifygen3 deploy`. Para la versión final, repite los dos pasos con `--env production`.
+
+- **Topes:** 15 preguntas por alumno al día y 2500 al mes entre todos (`migrations/20261225210000_consulta_tutor.sql`).
+- **Fecha límite:** se apaga solo después del 12/03/2027 (`LAST_DAY` en `server/tutor.ts`), antes de que venza el plan gratuito.
+- **Material:** `server/corpus.json` reúne resoluciones, temarios, el reglamento de UNASAM y las bases de Beca 18.
 
 ## Copia de seguridad
 

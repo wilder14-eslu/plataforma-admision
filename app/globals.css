@@ -70,3 +70,5 @@ table{border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums;
 .ask-l{margin:0}
 .msg.wide{width:100%}.msg .cap{margin:10px 0 0}.reply{position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:1.5px solid var(--line);padding:12px 0;max-width:760px;display:grid;gap:10px}.reply .row{gap:8px}.reply input{flex:1;width:auto;margin:0}.lt{width:50px;height:50px;padding:0;border-radius:50%;border-width:2.5px;font:700 20px/1 var(--head)}.chat .msg{scroll-margin-top:16px}
 .menu[open]{flex-basis:100%}.todo li:has(.menu){flex-wrap:wrap}@media(max-width:860px){.hasdock .reply{bottom:62px;padding:8px 0;gap:8px}.ask-l{display:none}.lt{width:46px;height:46px}.top nav.mini a{padding:0 6px;font-size:16px}.reply button:not(.lt){padding-inline:12px}}
+fieldset{border:0;padding:0;margin:0 0 14px;display:grid;gap:10px}legend{padding:0;margin-bottom:8px;font-weight:700}input[type=radio]{width:24px;height:24px;min-height:0;margin:0;flex:none;accent-color:var(--act)}
+.chat-end{scroll-margin-bottom:170px}

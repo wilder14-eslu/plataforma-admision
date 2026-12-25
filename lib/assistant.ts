@@ -8,7 +8,7 @@ import { dueReview } from "./review";
 import { PROCESSES, SCORES, maxScore } from "./score-history";
 
 /** Respuesta del asistente. No usa IA: reconoce la intención por palabras y contesta con datos revisados o del propio alumno. */
-export type Reply = { text: string[]; source?: string; question?: Question; practice?: { label: string; ids: number[] }; options?: string[]; link?: { href: string; label: string } };
+export type Reply = { text: string[]; source?: string; question?: Question; practice?: { label: string; ids: number[] }; options?: string[]; link?: { href: string; label: string }; miss?: boolean };
 type Env = { profile: Profile; history: Attempt[]; banks: Record<ExamType, { list: Question[]; by: Map<number, Question> }>; type: ExamType };
 const has = (q: string, ...w: string[]) => w.some((x) => q.includes(x));
 export const STARTERS = ["¿Cuánto me falta para mi meta?", "¿En qué debo mejorar?", "¿Cuál es el puntaje mínimo?", "Pregunta 22 de 2025-I", "Practicar MCM y MCD"];
@@ -56,6 +56,6 @@ export function reply(input: string, E: Env): Reply {
   }
   // 4. Preguntas frecuentes
   if (faq.length) return { text: [faq[0].f.a], source: faq[0].f.source, options: faq.slice(1, 3).map((x) => x.f.q) };
-  return { text: ["No tengo una respuesta revisada para eso, y prefiero no inventarla. Prueba con una de estas, o consulta la web oficial de UNASAM o PRONABEC."], options: STARTERS };
+  return { miss: true, text: ["No tengo una respuesta revisada para eso, y prefiero no inventarla. Prueba con una de estas, o consulta la web oficial de UNASAM o PRONABEC."], options: STARTERS };
 }
 export const FAQ_COUNT = FAQ.length;

@@ -1,4 +1,5 @@
 "use client";
+import { Guide } from "@/components/guide";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { ExamType, Plan } from "@/lib/types";
@@ -21,6 +22,7 @@ export default function PlanPage() {
   return <>
     <h1>Mi plan de estudio</h1>
     <p className="mut" style={{ maxWidth: "62ch", marginTop: 8 }}>Elige cuándo puedes estudiar. Cada semana el plan da más sesiones a los cursos que pesan más en el examen y en los que más fallas.</p>
+    <Guide id="plan" />
     <Chips label="Examen" items={Object.values(EXAMS).map((e) => e.name)} isOn={(x) => x === EXAMS[type].name} onPick={(x) => { setType(x === EXAMS.UNASAM.name ? "UNASAM" : "BECA18"); setOffset(0); }} />
     <div className="grid3">
       <label>Fecha del examen<input type="date" value={P.exam ?? ""} onChange={(e) => { setOffset(0); change({ exam: e.target.value || null }); }} /></label>

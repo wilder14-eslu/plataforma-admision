@@ -1,4 +1,5 @@
 "use client";
+import { Guide } from "@/components/guide";
 import { useEffect, useRef, useState } from "react";
 import type { Note } from "@/lib/types";
 import { BOOKS, type Book } from "@/lib/library";
@@ -18,6 +19,7 @@ export default function Library() {
   };
   return <>
     <h1>Biblioteca</h1><p className="mut" style={{ marginTop: 8 }}>Un solucionario por examen, con la captura de cada pregunta. Anota lo que quieras recordar y en qué página te quedaste.</p>
+    <Guide id="biblioteca" />
     {error && <p className="not" role="alert">{error}</p>}
     <Offline />
     <h2 className="h">Solucionarios</h2>

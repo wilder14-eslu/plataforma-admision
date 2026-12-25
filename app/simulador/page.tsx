@@ -1,4 +1,5 @@
 "use client";
+import { Guide } from "@/components/guide";
 import { useCallback, useEffect, useState } from "react";
 import type { Attempt, ExamType, Mode } from "@/lib/types";
 import { useBank, useSession } from "@/components/session";
@@ -29,7 +30,8 @@ export default function Simulator() {
   if (report) return <><p><button onClick={() => { setReport(null); scrollTo(0, 0); }}>Volver al simulador</button></p><Report h={report} bank={bank} history={s.history} onPractice={(ids) => begin(newRun(report.type, "PRACTICA", ids))} /></>;
   const start = (mode: Mode, ids: number[]) => begin(newRun(type, mode, ids));
   return <>
-    <h1 style={{ marginBottom: 18 }}>Practicar</h1>
+    <h1>Practicar</h1>
+    <Guide id="practicar" />
     {saved && <div className="pen"><p>Dejaste un {saved.mode === "SIMULACRO" ? "simulacro" : "ejercicio"} a medias: {Object.keys(saved.a).length} de {saved.ids.length} respondidas.</p><button onClick={() => begin(saved)}>Continuar</button><button onClick={() => { writeLocal(runningKey(user), null); setSaved(null); }}>Descartar</button></div>}
     <Setup key={type} type={type} setType={setType} bank={bank} onStart={start} />
   </>;

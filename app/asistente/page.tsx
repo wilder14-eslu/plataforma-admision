@@ -1,4 +1,5 @@
 "use client";
+import { Guide } from "@/components/guide";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -37,6 +38,7 @@ export default function Assistant() {
   const practice = (ids: number[]) => { const t = U.bank!.by.has(ids[0]) ? "UNASAM" : "BECA18"; writeLocal(runningKey(s.user!.id), newRun(t, "PRACTICA", ids)); router.push("/simulador?empezar=1"); };
   return <>
     <h1>Asistente</h1><p className="mut" style={{ marginTop: 8, maxWidth: "62ch" }}>Responde primero con datos revisados y tus resultados. Si necesitas más, el tutor con IA busca en el material de la web y explica temas de admisión. Tienes 15 preguntas al tutor por día.</p>
+    <Guide id="asistente" />
     {(U.error || B.error) && <p className="not">No se pudieron cargar las preguntas. <button onClick={() => { U.retry(); B.retry(); }}>Intentar otra vez</button></p>}
     {!log.length && <div className="chips">{STARTERS.map((x) => <button key={x} disabled={!ready} onClick={() => send(x)}>{x}</button>)}</div>}
     <div className="chat" role="log" aria-live="polite">{log.map((m, i) => "me" in m ? <div key={i} className="msg me">{m.me}</div> : "ai" in m ? <Tutor key={i} r={m.ai} /> : "fail" in m ? <div key={i} className="msg"><p>{m.fail}</p></div> : <div key={i} className="msg">

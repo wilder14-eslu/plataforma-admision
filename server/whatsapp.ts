@@ -80,8 +80,10 @@ async function finish(u: Student): Promise<string> {
 async function talk(u: Student, text: string): Promise<Out> {
   const q = clean(text).trim(), stop = guard(text), run = u.state.run;
   if (stop === "crisis") return { text: SAY.crisis };
+  // "ayuda" en medio de un ejercicio pide una pista, por eso ahí solo abre las indicaciones "menú".
+  if (/^(menu|comandos|instrucciones|como funciona)\b/.test(q) || (!run && /^ayuda\b/.test(q))) return { text: `*Cómo funciono*\n\n1. Programas tu práctica en ${u.origin}/diario\n2. A esa hora me escribes *empezar*.\n3. Te envío una pregunta. Resuélvela en tu cuaderno.\n4. Respóndeme solo con la letra, por ejemplo *B*.\n5. Te digo si está bien y te muestro la resolución.\n\n*Puedes escribirme*\n*empezar*: iniciar o seguir tu práctica\n*pista*: una ayuda sin darte la respuesta\n*no lo logré*: ver la resolución\n*siguiente*: pasar al otro ejercicio\n*menú*: ver esto otra vez\n*salir*: desconectarte y borrar tu número\n\nYo no escribo primero. Para que te avise tu celular, agrega tus prácticas al calendario desde la web.` };
   if (/^(empezar|iniciar|comenzar)\b/.test(q)) return start(u);
-  if (!run) return stop ? { text: SAY[stop] } : { text: `Hola, ${u.name}. Escribe *empezar* para tu práctica de hoy, o *salir* para desconectarme.`, buttons: [GO] };
+  if (!run) return stop ? { text: SAY[stop] } : { text: `Hola, ${u.name}. Escribe *empezar* para tu práctica de hoy o *menú* para ver cómo funciono.`, buttons: [GO] };
   const e = byId.get(run.ids[run.i])!, s = understand(text, e.options);
   if (run.r.length > run.i) {
     if (s.kind !== "next") return { text: "Cuando termines de leer la resolución, pide el siguiente.", buttons: [NEXT] };
@@ -100,13 +102,13 @@ async function talk(u: Student, text: string): Promise<Out> {
 }
 
 async function link(from: string, code: string, origin: string): Promise<Out> {
-  const bad = { text: `Ese código no sirve o ya venció. Pide otro aquí: ${origin}/diario` };
+  const bad = { text: `Ese código no sirve o ya venció. Pide otro aquí: ${origin}/whatsapp` };
   const [v] = await rows<{ id_usuario: string; numero: string | null; fec_codigo: string }>(db("vinculo_whatsapp").select("id_usuario,numero,fec_codigo").eq("codigo", code).limit(1));
   if (!v || v.numero || Date.now() - +new Date(v.fec_codigo) > 18e5) return bad;
   await rows(db("vinculo_whatsapp").delete().eq("numero", from).select("id_usuario")); // un celular, una cuenta
   await rows(db("vinculo_whatsapp").update({ numero: from, fec_vinculo: new Date().toISOString() }).eq("id_usuario", v.id_usuario).select("id_usuario"));
   const [p] = await rows<{ nombre: string }>(db("perfil").select("nombre").eq("id_usuario", v.id_usuario).limit(1));
-  return { text: `Hola, ${p?.nombre ?? ""}. Soy el bot de ${SITE.name} y ya estás conectado.\n\nA la hora que programaste, abre el enlace de tu calendario o escríbeme *empezar*. Para desconectarme, escribe *salir*.`, buttons: [GO] };
+  return { text: `Hola, ${p?.nombre ?? ""}. Soy el bot de ${SITE.name} y ya estás conectado.\n\nA la hora que programaste, abre el enlace de tu calendario o escríbeme *empezar*. Escribe *menú* para ver cómo funciono, o *salir* para desconectarme.`, buttons: [GO] };
 }
 
 export type Incoming = { id: string; from: string; type: string; text?: { body?: string }; interactive?: { button_reply?: { id?: string } } };
@@ -116,7 +118,7 @@ export async function handle(m: Incoming, origin: string) {
   const text = (m.interactive?.button_reply?.id ?? m.text?.body ?? "").slice(0, 400), code = text.match(/\bvincular\s+([a-f0-9]{10})\b/i)?.[1]?.toUpperCase();
   if (code) { await send(m.from, await link(m.from, code, origin)); return; }
   const [v] = await rows<{ id_usuario: string }>(db("vinculo_whatsapp").select("id_usuario").eq("numero", m.from).limit(1));
-  if (!v) { if (/\b(hola|empezar|vincular)\b/i.test(text)) await send(m.from, { text: `Todavía no estás conectado. Entra a ${origin}/diario y pulsa «Conectar WhatsApp».` }); return; }
+  if (!v) { if (/\b(hola|empezar|vincular)\b/i.test(text)) await send(m.from, { text: `Todavía no estás conectado. Entra a ${origin}/whatsapp y pulsa «Conectar WhatsApp».` }); return; }
   if (/^\s*salir\b/i.test(text)) { await rows(db("vinculo_whatsapp").delete().eq("id_usuario", v.id_usuario).select("id_usuario")); await send(m.from, { text: `Listo, te desconecté y borré tu número. Tus prácticas siguen en ${origin}/diario` }); return; }
   const [[p], [s]] = await Promise.all([rows<{ nombre: string }>(db("perfil").select("nombre").eq("id_usuario", v.id_usuario).limit(1)), rows<{ estado: State }>(db("sesion_whatsapp").select("estado").eq("id_usuario", v.id_usuario).limit(1))]);
   const state: State = s?.estado ?? { day: today(), sent: 0 }; if (state.day !== today()) { state.day = today(); state.sent = 0; }

@@ -15,9 +15,9 @@ export function WhatsApp() {
   const show = (x: WaLink | null) => { setV(x); setStep(x?.number ? "on" : x && Date.now() - x.at < 18e5 ? "code" : "ask"); };
   const check = () => run(async () => { const x = await store!.waLink(); if (step === "code" && !x?.number) setMsg("Todavía no llega tu código. Envíalo por WhatsApp y vuelve a comprobar."); show(x); });
   useEffect(() => { if (step !== "code") return; const f = () => { if (!document.hidden) void store!.waLink().then((x) => { if (x?.number) show(x); }, () => {}); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [step, store]);
-  if (!hasBackend || !SITE.whatsapp) return null;
-  return <div style={{ marginTop: 28 }}><h3 style={{ marginBottom: 8 }}>Practicar por WhatsApp</h3>
-    {step === "idle" && <><p>A la hora programada escribes <b>empezar</b> y el bot te envía los ejercicios.{SITE.whatsappTest && " Está en prueba: solo responde a los celulares autorizados."}</p><button disabled={busy} onClick={() => void check()}>Conectar WhatsApp</button></>}
+  if (!hasBackend || !SITE.whatsapp) return <p>El bot todavía no está disponible aquí. Mientras tanto, resuelve tu práctica en <Link href="/diario" prefetch={false}>Diario</Link>.</p>;
+  return <div className="card" style={{ maxWidth: 760 }}><h2 style={{ marginBottom: 10 }}>{step === "on" ? "Tu conexión" : "Conecta tu WhatsApp"}</h2>
+    {step === "idle" && <><p>Se hace una sola vez. Si ya lo conectaste, pulsa el botón para abrir el bot.{SITE.whatsappTest && " Está en prueba: solo responde a los celulares autorizados."}</p><button className="go" disabled={busy} onClick={() => void check()}>Conectar WhatsApp</button></>}
     {step === "ask" && <form onSubmit={(e) => { e.preventDefault(); if (permit) void run(async () => show(await store!.waCreate(permit))); }}>
       <p>Guardaremos tu número y en qué ejercicio vas. Los mensajes pasan por Meta, la empresa de WhatsApp. No envíes datos personales al bot. <Link href="/privacidad" prefetch={false}>Más detalles</Link></p>
       <fieldset><legend>Elige una opción</legend>

@@ -1,4 +1,5 @@
 "use client";
+import { Guide } from "@/components/guide";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Attempt, ExamType } from "@/lib/types";
@@ -21,6 +22,7 @@ export default function Progress() {
   const answers = mine.flatMap((h) => h.answers).filter((x) => bank.by.get(x.n) && !bank.by.get(x.n)!.claveDudosa);
   return <>
     <h1>Mi progreso</h1>
+    <Guide id="progreso" />
     <Chips label="Examen" items={Object.values(EXAMS).map((e) => e.name)} isOn={(x) => x === EXAMS[type].name} onPick={(x) => setType(x === EXAMS.UNASAM.name ? "UNASAM" : "BECA18")} />
     {!mine.length ? <p>Todavía no tienes resultados de {EXAMS[type].name}. Rinde un simulacro corto para empezar a medir tu avance.</p> : <>
       <Compare type={type} bank={bank} history={s.history} est={null} />

@@ -1,4 +1,5 @@
 "use client";
+import { Guide } from "@/components/guide";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -16,6 +17,8 @@ import { useAgenda } from "@/components/use-agenda";
 import { courseText } from "@/lib/daily";
 import { day, daysBetween, iso, monday, sessionQuestions, week } from "@/lib/plan";
 import { writeLocal } from "@/lib/store";
+import { hasBackend } from "@/lib/backend";
+import { SITE } from "@/lib/site";
 
 export default function Home() {
   const { due: daily } = useAgenda();
@@ -34,7 +37,7 @@ export default function Home() {
   return <>
     <h1>Hola, {s.profile!.nombre}</h1>
     {left !== null && left > 0 && <p className="mut" style={{ marginTop: 8 }}>Faltan {left} días para el examen.{plan!.days.length > 0 && ` Esta semana llevas ${weekDone} de ${plan!.days.length} sesiones.`}</p>}
-    <div style={{ height: 18 }} />
+    <Guide id="inicio" />
     {/* Una sola acción principal: lo que conviene hacer ahora. */}
     <div className="pen">{saved
       ? <><h2>Sigue donde te quedaste</h2><p>{Object.keys(saved.a).length} de {saved.ids.length} preguntas respondidas.</p><button className="go" onClick={() => router.push("/simulador?empezar=1")}>Continuar</button></>
@@ -53,6 +56,7 @@ export default function Home() {
         {due.length > 0 && <li><p><b>Repasar errores</b><br /><span className="mut sm">{due.length} para hoy</span></p><button onClick={() => go(newRun(type, "PRACTICA", due.slice(0, 20)))}>Repasar</button></li>}
         <li><p><b>Practicar un tema</b><br /><span className="mut sm">{bank.list.length} preguntas por curso y dificultad</span></p><Link className="btn" href="/simulador" prefetch={false}>Elegir</Link></li>
         <li><p><b>Programar práctica diaria</b><br /><span className="mut sm">Tú eliges curso, día y hora</span></p><Link className="btn" href="/diario" prefetch={false}>Programar</Link></li>
+        {hasBackend && SITE.whatsapp && <li><p><b>Practicar por WhatsApp</b><br /><span className="mut sm">Resuelve tu práctica en un chat con el bot</span></p><Link className="btn" href="/whatsapp" prefetch={false}>Usar el bot</Link></li>}
         <li><p><b>{plan ? "Ver mi plan" : "Crear mi plan"}</b><br /><span className="mut sm">Según tus días y tus errores</span></p><Link className="btn" href="/plan" prefetch={false}>Abrir</Link></li>
         <li><p><b>Preguntar al asistente</b><br /><span className="mut sm">Puntajes, fechas y soluciones</span></p><Link className="btn" href="/asistente" prefetch={false}>Preguntar</Link></li>
       </ul></section>

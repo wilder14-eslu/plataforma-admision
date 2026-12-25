@@ -1,11 +1,14 @@
 "use client";
+import { Guide } from "@/components/guide";
 import { useState } from "react";
+import Link from "next/link";
 import type { ExamType, Task } from "@/lib/types";
 import { useBank, useSession } from "@/components/session";
 import { DailyChat } from "@/components/daily-chat";
 import { DailyForm } from "@/components/daily-form";
-import { WhatsApp } from "@/components/whatsapp";
 import { useAgenda } from "@/components/use-agenda";
+import { hasBackend } from "@/lib/backend";
+import { SITE } from "@/lib/site";
 import { calendarFile, courseText, googleLink, typeName, whenText } from "@/lib/daily";
 
 export default function Daily() {
@@ -20,6 +23,8 @@ export default function Daily() {
   return <>
     <h1>Práctica diaria</h1>
     <p className="mut" style={{ marginTop: 8, maxWidth: "62ch" }}>Elige cursos, día y hora. Cuando llegue el momento, el bot te envía los ejercicios y, después de que le digas si lo lograste, la resolución.</p>
+    {hasBackend && SITE.whatsapp && <div className="row" style={{ margin: "14px 0" }}><span>¿Prefieres resolver en un chat?</span><Link className="btn" href="/whatsapp" prefetch={false}>Usar el bot de WhatsApp</Link></div>}
+    <Guide id="diario" />
     {/* Se fija la práctica abierta para que no cambie al terminarla. */}
     {now && <DailyChat key={now.id} task={now} bank={B.bank} onClose={() => { setOpen(null); scrollTo(0, 0); }} pin={() => setOpen(now)} />}
     <div className="home" style={{ marginTop: 28 }}>
@@ -30,7 +35,6 @@ export default function Daily() {
           <details className="menu"><summary>Opciones</summary><div className="row"><button onClick={() => { setOpen(t); scrollTo(0, 0); }}>Resolver ahora</button>{!due.includes(t) && <a className="btn" href={googleLink(t, url)} target="_blank" rel="noreferrer">Google Calendar</a>}<button onClick={() => remove(t)}>Quitar</button></div></details></li>)}</ul>
         {next.length > 12 && <p className="mut sm">Y {next.length - 12} más.</p>}
         {next.length > 0 && <><h3 style={{ margin: "22px 0 8px" }}>Aviso en tu celular</h3><p>Pásalas a tu calendario y te avisará a la hora, aunque la web esté cerrada.</p><button onClick={download}>Agregar todas al calendario</button></>}
-        <WhatsApp />
       </section>
     </div>
   </>;

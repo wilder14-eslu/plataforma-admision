@@ -1,4 +1,5 @@
 "use client";
+import { Guide } from "@/components/guide";
 import { useState } from "react";
 import { useSession } from "@/components/session";
 import { ProfileForm } from "@/components/profile-form";
@@ -8,7 +9,7 @@ import { SITE } from "@/lib/site";
 import { writeLocal } from "@/lib/store";
 export default function Account() {
   const s = useSession(), [ask, setAsk] = useState(false), [msg, setMsg] = useState("");
-  return <><h1>Mi cuenta</h1><p style={{ margin: "8px 0 20px" }}>{s.user!.email}</p><ProfileForm />
+  return <><h1>Mi cuenta</h1><p style={{ margin: "8px 0 20px" }}>{s.user!.email}</p><Guide id="cuenta" /><ProfileForm />
     <h2 className="h">Tus datos en este equipo</h2><p>{s.syncedAt ? `Actualizado: ${new Date(s.syncedAt).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" })}. ` : ""}Si practicaste en otro equipo, trae aquí esos resultados.</p><button onClick={() => void s.refresh()}>Actualizar ahora</button>
     <h2 className="h">Sesión</h2>{s.pending > 0 && <p>Tienes simulacros sin guardar. Guárdalos antes de salir.</p>}<button onClick={() => void s.signOut().catch(() => setMsg("No se pudo cerrar la sesión. Revisa tu conexión."))}>Cerrar sesión</button>
     <h2 className="h">Borrar mis datos</h2><p>Se borran tu perfil, simulacros, plan, prácticas programadas, favoritas y notas. No se puede deshacer.{hasBackend && <> Tu correo y contraseña siguen registrados. Para eliminarlos también, escribe a {SITE.email}.</>}</p>

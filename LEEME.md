@@ -36,7 +36,7 @@ Abre http://localhost:3000. Sin servidor funciona en modo de prueba: basta un co
 1. Ingresa con `aws login` y crea la app con `aws amplifygen3 create`. Si ofrece reemplazar `amplify.jsonc`, conserva el bloque `backend.auth` de este archivo.
 2. Prueba primero en `preview`: `aws amplifygen3 deploy`. Después, `aws amplifygen3 deploy --env production`.
 3. Revisa las reglas de la base: `aws amplifygen3 db lint --env preview --level error`.
-4. Crea una cuenta con tu correo y confirma que llega el enlace. El remitente compartido envía unos 100 correos por día.
+4. Crea una cuenta con tu correo: entra al instante, sin enlace de confirmación (`requireEmailVerification` en `amplify.jsonc`). Prueba también "Olvidé mi contraseña" y revisa que llegue el correo. El remitente compartido envía unos 100 correos por día.
 
 Nunca guardes claves de AWS en este proyecto ni las envíes por chat.
 

@@ -6,7 +6,7 @@ import { useBank, useSession } from "./session";
 import { Exam, loadRunning, newRun, runningKey, type Running } from "./exam";
 import { Report } from "./report";
 import { Chips } from "./ui";
-import { EXAMS, pick } from "@/lib/exams";
+import { EXAMS, pick, real } from "@/lib/exams";
 import { keepGuest } from "@/lib/guest";
 import { writeLocal } from "@/lib/store";
 
@@ -34,6 +34,6 @@ export function Trial() {
     {saved && <div className="pen"><p>Dejaste un simulacro a medias: {Object.keys(saved.a).length} de {saved.ids.length} respondidas.</p><button onClick={() => begin(saved)}>Continuar</button><button onClick={() => { writeLocal(runningKey(GUEST), null); setSaved(null); }}>Descartar</button></div>}
     <Chips label="Examen" items={Object.values(EXAMS).map((e) => e.name)} isOn={(x) => x === EXAMS[type].name} onPick={(x) => setType(x === EXAMS.UNASAM.name ? "UNASAM" : "BECA18")} />
     <p>Tienes {Math.round((10 * EXAMS[type].seconds) / 60)} minutos, el mismo ritmo del examen real. Ten papel y lápiz.</p>
-    <button className="go" disabled={!bank} onClick={() => bank && start("SIMULACRO", pick(bank.list, 10))}>{bank ? "Empezar" : "Cargando preguntas..."}</button>
+    <button className="go" disabled={!bank} onClick={() => bank && start("SIMULACRO", pick(real(bank.list), 10))}>{bank ? "Empezar" : "Cargando preguntas..."}</button>
   </>;
 }

@@ -37,6 +37,12 @@ export const shuffle = <T,>(list: T[]) => {
 export const toggle = <T,>(a: T[], x: T) => (a.includes(x) ? a.filter((y) => y !== x) : [...a, x]);
 export const byReading = (a: Question, b: Question) => (a.lectura?.src ?? "").localeCompare(b.lectura?.src ?? "") || 0;
 
+/** Ejercicios propios, para temas con pocas preguntas. Nunca entran en un simulacro ni pesan en el plan: no salieron en un examen. */
+export const DRILLS = "unasam-practica";
+export const real = (list: Question[]) => list.filter((q) => q.examId !== DRILLS);
+/** De dónde sale la pregunta: "UNASAM 2026-I, pregunta 4" o "Ejercicio de práctica 4". */
+export const refOf = (q: Question) => (q.examId === DRILLS ? `Ejercicio de práctica ${q.numero}, no salió en un examen` : `${q.examName}, pregunta ${q.numero}`);
+
 /** Elige n preguntas con la proporción de cursos del conjunto y deja juntas las que comparten lectura. */
 export function pick(pool: Question[], n: number): number[] {
   const groups = new Map<string, Question[]>();

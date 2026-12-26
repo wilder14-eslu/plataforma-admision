@@ -1,5 +1,5 @@
 import type { Attempt, ExamType, Plan, Question } from "./types";
-import { EXAMS, UNASAM_DATE, shuffle, byReading, fullExams, pick } from "./exams.ts";
+import { EXAMS, UNASAM_DATE, shuffle, byReading, fullExams, pick, real } from "./exams.ts";
 
 export const DAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -22,7 +22,7 @@ type Weight = { c: string; k: string; q: number; n: number; ok: number; w: numbe
 function weights(bank: Question[], by: Map<number, Question>, history: Attempt[], before: number) {
   const C = new Map<string, Weight>(), T = new Map<string, Weight>();
   const add = (m: Map<string, Weight>, id: string, c: string, k: string) => { const z = m.get(id) ?? { c, k, q: 0, n: 0, ok: 0, w: 0 }; z.q++; m.set(id, z); };
-  bank.forEach((q) => { if (q.claveDudosa) return; add(C, q.curso, q.curso, q.curso); add(T, q.curso + "|" + q.tema, q.curso, q.tema); });
+  real(bank).forEach((q) => { if (q.claveDudosa) return; add(C, q.curso, q.curso, q.curso); add(T, q.curso + "|" + q.tema, q.curso, q.tema); });
   history.forEach((h) => { if (h.at < before) h.answers.forEach((x) => {
     const q = by.get(x.n); if (!q || q.claveDudosa) return;
     for (const z of [C.get(q.curso)!, T.get(q.curso + "|" + q.tema)!]) { z.n++; if (x.a === q.key) z.ok++; }
@@ -63,7 +63,7 @@ export function week(P: Plan, type: ExamType, mon: Date, bank: Question[], by: M
 /** Preguntas de una sesión: primero el tema del día y las que el alumno aún no domina. */
 export function sessionQuestions(o: Session, type: ExamType, bank: Question[], by: Map<number, Question>, history: Attempt[]): number[] {
   if (o.kind === "sim") {
-    if (o.n < EXAMS[type].total) return pick(bank, o.n);
+    if (o.n < EXAMS[type].total) return pick(real(bank), o.n);
     const ids = fullExams(bank, type), one = ids[Math.floor(Math.random() * ids.length)];
     return bank.filter((q) => q.examId === one).sort((a, b) => a.numero - b.numero).map((q) => q.id);
   }

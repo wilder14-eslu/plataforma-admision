@@ -5,8 +5,8 @@
   "tipo": "UNASAM",
   "opciones": 4,
   "preguntas": 80,
-  "dudosas": 6,
-  "pesoCapturasKB": 1723
+  "dudosas": 5,
+  "pesoCapturasKB": 154
  },
  {
   "id": "unasam-2026-i",
@@ -14,8 +14,8 @@
   "tipo": "UNASAM",
   "opciones": 4,
   "preguntas": 80,
-  "dudosas": 6,
-  "pesoCapturasKB": 1577
+  "dudosas": 4,
+  "pesoCapturasKB": 164
  },
  {
   "id": "unasam-2025-ii",
@@ -24,7 +24,7 @@
   "opciones": 5,
   "preguntas": 80,
   "dudosas": 4,
-  "pesoCapturasKB": 3004
+  "pesoCapturasKB": 232
  },
  {
   "id": "unasam-2025-i",
@@ -33,7 +33,7 @@
   "opciones": 4,
   "preguntas": 80,
   "dudosas": 1,
-  "pesoCapturasKB": 1972
+  "pesoCapturasKB": 193
  },
  {
   "id": "unasam-2024-ii",
@@ -41,8 +41,8 @@
   "tipo": "UNASAM",
   "opciones": 4,
   "preguntas": 80,
-  "dudosas": 7,
-  "pesoCapturasKB": 2298
+  "dudosas": 5,
+  "pesoCapturasKB": 198
  },
  {
   "id": "unasam-2019-ii",
@@ -50,8 +50,8 @@
   "tipo": "UNASAM",
   "opciones": 5,
   "preguntas": 85,
-  "dudosas": 4,
-  "pesoCapturasKB": 1413
+  "dudosas": 2,
+  "pesoCapturasKB": 140
  },
  {
   "id": "unasam-2019-i",
@@ -60,7 +60,7 @@
   "opciones": 5,
   "preguntas": 84,
   "dudosas": 2,
-  "pesoCapturasKB": 1665
+  "pesoCapturasKB": 256
  },
  {
   "id": "unasam-2018-ii",
@@ -69,7 +69,7 @@
   "opciones": 5,
   "preguntas": 85,
   "dudosas": 0,
-  "pesoCapturasKB": 1652
+  "pesoCapturasKB": 175
  },
  {
   "id": "unasam-2018-i",
@@ -78,7 +78,7 @@
   "opciones": 5,
   "preguntas": 85,
   "dudosas": 3,
-  "pesoCapturasKB": 1833
+  "pesoCapturasKB": 267
  },
  {
   "id": "unasam-2017-ii",
@@ -87,7 +87,16 @@
   "opciones": 5,
   "preguntas": 84,
   "dudosas": 1,
-  "pesoCapturasKB": 1275
+  "pesoCapturasKB": 124
+ },
+ {
+  "id": "unasam-practica",
+  "nombre": "Ejercicios de práctica",
+  "tipo": "UNASAM",
+  "opciones": 4,
+  "preguntas": 144,
+  "dudosas": 0,
+  "pesoCapturasKB": 35
  },
  {
   "id": "beca18-2025",
@@ -96,7 +105,7 @@
   "opciones": 4,
   "preguntas": 60,
   "dudosas": 0,
-  "pesoCapturasKB": 1945
+  "pesoCapturasKB": 299
  },
  {
   "id": "beca18-2024",
@@ -105,7 +114,7 @@
   "opciones": 4,
   "preguntas": 60,
   "dudosas": 0,
-  "pesoCapturasKB": 1725
+  "pesoCapturasKB": 1731
  },
  {
   "id": "beca18-2023",
@@ -114,6 +123,6 @@
   "opciones": 4,
   "preguntas": 60,
   "dudosas": 0,
-  "pesoCapturasKB": 1466
+  "pesoCapturasKB": 1476
  }
 ]

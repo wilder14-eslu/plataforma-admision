@@ -72,3 +72,10 @@ test("el examen completo solo usa exámenes con todas sus preguntas", () => {
   const list = [...Array.from({ length: 80 }, (_, i) => q(i + 1, "x", { examId: "nuevo" })), ...Array.from({ length: 85 }, (_, i) => q(i + 201, "x", { examId: "antiguo" }))];
   assert.deepEqual(fullExams(list, "UNASAM"), ["nuevo"]);
 });
+test("los ejercicios de práctica no entran en simulacros ni cambian el peso de los temas", async () => {
+  const { DRILLS, fullExams, real, refOf } = await import("../lib/exams.ts"), { topicMap } = await import("../lib/topics.ts");
+  const q = (id: number, examId: string) => ({ id, numero: id, curso: "Álgebra", tema: "Radicales", examId, examName: "X", key: 0, options: 4, claveDudosa: false }) as never;
+  const list = [q(1, "unasam-2026-i"), q(2, DRILLS), q(3, DRILLS)], t = topicMap(list, [])[0];
+  assert.equal(real(list).length, 1); assert.equal(t.total, 3); assert.equal(t.exam, 1); assert.equal(t.weight, 0.5);
+  assert.deepEqual(fullExams(list, "UNASAM"), []); assert.match(refOf(list[1]), /^Ejercicio de práctica 2/);
+});

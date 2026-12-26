@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { ExamType, Mode } from "@/lib/types";
 import type { Bank } from "@/lib/bank";
-import { EXAMS, LEVELS, byReading, fullExams, pick, shuffle, toggle } from "@/lib/exams";
+import { EXAMS, LEVELS, byReading, fullExams, pick, real, shuffle, toggle } from "@/lib/exams";
 import { forecast, pendingErrors } from "@/lib/stats";
 import { dueReview } from "@/lib/review";
 import { Chips } from "./ui";
@@ -14,7 +14,8 @@ export function Setup({ type, setType, bank, onStart }: { type: ExamType; setTyp
   const [mode, setMode] = useState<Mode>("SIMULACRO"), [exams, setExams] = useState<string[]>([]), [courses, setCourses] = useState<string[]>([]), [topics, setTopics] = useState<string[]>([]), [levels, setLevels] = useState<string[]>([]), [count, setCount] = useState(20);
   const names = [...new Set(bank.list.map((q) => q.examName))], allCourses = [...new Set(bank.list.map((q) => q.curso))];
   const courseTopics = courses.length ? [...new Set(bank.list.filter((q) => courses.includes(q.curso)).map((q) => q.tema))] : [], tp = topics.filter((t) => courseTopics.includes(t));
-  const inExams = bank.list.filter((q) => !exams.length || exams.includes(q.examName));
+  // Los ejercicios de práctica entran solo si se pide un tema o se eligen a propósito.
+  const inExams = exams.length ? bank.list.filter((q) => exams.includes(q.examName)) : tp.length ? bank.list : real(bank.list);
   const pool = inExams.filter((q) => (!courses.length || courses.includes(q.curso)) && (!tp.length || tp.includes(q.tema)) && (!levels.length || levels.includes(LEVELS[q.dificultad])));
   const max = Math.min(pool.length, X.total), n = Math.min(count, max), errors = pendingErrors(history, bank.by), favs = favorites.filter((f) => bank.by.has(f)), P = type === "BECA18" ? forecast(history, bank.by, type) : null;
   const review = (ids: number[]) => onStart("PRACTICA", shuffle(ids).slice(0, 80).sort((a, b) => byReading(bank.by.get(a)!, bank.by.get(b)!)));
@@ -25,7 +26,7 @@ export function Setup({ type, setType, bank, onStart }: { type: ExamType; setTyp
     <Chips label="Examen" items={Object.values(EXAMS).map((e) => e.name)} isOn={(x) => x === X.name} onPick={(x) => { setType(x === EXAMS.UNASAM.name ? "UNASAM" : "BECA18"); setExams([]); setCourses([]); setTopics([]); }} />
     <p className="mut sm" style={{ margin: 0 }}>{X.rule}</p>
     <div className="modes">
-      <button onClick={() => onStart("SIMULACRO", pick(bank.list, 10))}><b>Rápido</b>10 preguntas de todos los cursos, {Math.round((10 * X.seconds) / 60)} minutos</button>
+      <button onClick={() => onStart("SIMULACRO", pick(real(bank.list), 10))}><b>Rápido</b>10 preguntas de todos los cursos, {Math.round((10 * X.seconds) / 60)} minutos</button>
       <button onClick={full}><b>Examen completo</b>{X.total} preguntas de un examen real, {type === "UNASAM" ? "3 horas" : "2 horas"}</button>
       <button disabled={!due.length && !errors.length} onClick={() => review(due.length ? due : errors)}><b>Repasar errores</b>{due.length ? `${due.length} para hoy` : errors.length ? `${errors.length} pendientes` : "Aparecen después de tu primer simulacro"}</button>
     </div>

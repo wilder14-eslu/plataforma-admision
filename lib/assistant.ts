@@ -1,5 +1,5 @@
 import type { Attempt, ExamType, Profile, Question } from "./types";
-import { CAREERS, EXAMS } from "./exams";
+import { CAREERS, EXAMS, real, refOf } from "./exams";
 import { forecast, groupBy } from "./stats";
 import { FAQ, clean, scoreFaq } from "./faq";
 import { needed } from "@/components/goal-sheet";
@@ -19,12 +19,12 @@ export function reply(input: string, E: Env): Reply {
   const type: ExamType = has(q, "beca", "pronabec") ? "BECA18" : has(q, "unasam") ? "UNASAM" : E.type, bank = E.banks[type];
 
   // 1. Una pregunta concreta: "pregunta 22 de 2025-I"
-  const num = q.match(/(?:pregunta|problema|numero|n[°º.]?)\s*(\d{1,2})\b/), year = q.match(/20(2[3-6])(?:\s*-?\s*(ii|i|2|1)\b)?/);
+  const num = q.match(/(?:pregunta|problema|numero|n[°º.]?)\s*(\d{1,2})\b/), year = q.match(/20(1[7-9]|2[3-6])(?:\s*-?\s*(ii|i|2|1)\b)?/);
   if (num) {
     const sem = year?.[2]?.replace("2", "II").replace("1", "I").toUpperCase(), name = year ? (sem ? `UNASAM 20${year[1]}-${sem}` : `Beca 18 20${year[1]}`) : null;
-    if (!name) return { text: [`¿De qué examen es la pregunta ${num[1]}?`], options: [...new Set(all.map((x) => x.examName))].map((e) => `Pregunta ${num[1]} de ${e}`) };
+    if (!name) return { text: [`¿De qué examen es la pregunta ${num[1]}?`], options: [...new Set(real(all).map((x) => x.examName))].map((e) => `Pregunta ${num[1]} de ${e}`) };
     const f = all.find((x) => x.examName === name && x.numero === +num[1]);
-    return f ? { text: [`${f.examName}, pregunta ${f.numero}. ${f.curso}: ${f.tema}.`], question: f } : { text: [`No tengo esa pregunta. Los exámenes disponibles son: ${[...new Set(all.map((x) => x.examName))].join(", ")}.`] };
+    return f ? { text: [`${refOf(f)}. ${f.curso}: ${f.tema}.`], question: f } : { text: [`No tengo esa pregunta. Los exámenes disponibles son: ${[...new Set(real(all).map((x) => x.examName))].join(", ")}.`] };
   }
   // 2. Datos del alumno
   const P = forecast(E.history, bank.by, type), X = EXAMS[type];

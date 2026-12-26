@@ -15,7 +15,7 @@ docs.forEach((d, i) => d.forEach((w) => { const m = index.get(w) ?? new Map<numb
 
 /** "pregunta 35 de 2026-I" lleva directo a su resolución. */
 function direct(query: string): Piece | undefined {
-  const n = query.match(/(?:pregunta|problema|ejercicio|n[°º.]?)\s*(\d{1,2})\b/i), y = query.match(/20(2[3-6])\s*-?\s*(ii|i)?\b/i); if (!n || !y) return;
+  const n = query.match(/(?:pregunta|problema|ejercicio|n[°º.]?)\s*(\d{1,2})\b/i), y = query.match(/20(1[7-9]|2[3-6])\s*-?\s*(ii|i)?\b/i); if (!n || !y) return;
   const f = y[2] ? `UNASAM 20${y[1]}-${y[2].toUpperCase()}` : `Beca 18 20${y[1]}`; return ALL.find((d) => d.q && d.f === f && d.r === `pregunta ${+n[1]}`);
 }
 

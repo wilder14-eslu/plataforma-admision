@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import type { Attempt, ExamType, Question, Task } from "@/lib/types";
-import { LETTERS } from "@/lib/exams";
+import { LETTERS, refOf } from "@/lib/exams";
 import { agenda, courseText, hintOf, taskQuestions, understand, whenText, type DailyRun } from "@/lib/daily";
 import { clean } from "@/lib/faq";
 import { SITE } from "@/lib/site";
@@ -49,10 +49,10 @@ type Student = { id: string; name: string; to: string; origin: string; state: St
 const MAX_DAY = 60, lima = () => new Date(new Date().toLocaleString("en-US", { timeZone: "America/Lima" })), today = () => lima().toDateString();
 
 const HINT: Button = ["pista", "Una pista"], FAIL: Button = ["no lo logre", "No lo logré"], NEXT: Button = ["siguiente", "Siguiente"], GO: Button = ["empezar", "Empezar"];
-const pic = (q: Question, origin: string) => `${origin}/wa/${q.examId}/${String(q.numero).padStart(2, "0")}.png?v=4`;
+const pic = (q: Question, origin: string) => `${origin}/wa/${q.examId}/${String(q.numero).padStart(2, "0")}.png?v=5`;
 function exercise(u: Student, intro = ""): Out {
   const { run, task } = u.state as Required<State>, q = byId.get(run.ids[run.i])!;
-  return { image: pic(q, u.origin), buttons: [...(hintOf(q) && !run.hints.includes(run.i) ? [HINT] : []), FAIL], text: `${intro}*Ejercicio ${run.i + 1} de ${run.ids.length}*. ${q.tema}.\n${q.examName}, pregunta ${q.numero}.\n\nResuélvelo en tu cuaderno y responde con la letra (${[...LETTERS].slice(0, q.options).join(", ")}).${task.courses.length > 1 ? ` Curso: ${q.curso}.` : ""}` };
+  return { image: pic(q, u.origin), buttons: [...(hintOf(q) && !run.hints.includes(run.i) ? [HINT] : []), FAIL], text: `${intro}*Ejercicio ${run.i + 1} de ${run.ids.length}*. ${q.tema}.\n${refOf(q)}.\n\nResuélvelo en tu cuaderno y responde con la letra (${[...LETTERS].slice(0, q.options).join(", ")}).${task.courses.length > 1 ? ` Curso: ${q.curso}.` : ""}` };
 }
 
 async function history(id: string): Promise<Attempt[]> {

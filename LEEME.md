@@ -96,7 +96,11 @@ Amplify las ejecuta antes de publicar (`npm run publicar`, en `amplify.jsonc`). 
 
 ## Copia de seguridad
 
-Saca una copia semanal de la base y guárdala fuera de OneDrive compartido. Borra las de más de un mes: así lo promete la política de privacidad.
+El comando y los cuidados están en `ANTES_DE_ABRIR.md`, junto con la prueba con alumnos, el registro de datos personales y lo que hay que decidir antes de que venza el plan gratuito.
+
+## Ejercicios de práctica
+
+`public/datos/unasam-practica.json` tiene 144 ejercicios propios para temas con una o dos preguntas. No salieron en un examen: la web lo dice, no entran en simulacros y no cambian el peso de los temas en el plan. Sus números van de 19001 en adelante; la base solo acepta hasta 20000.
 
 ## Al lanzar
 

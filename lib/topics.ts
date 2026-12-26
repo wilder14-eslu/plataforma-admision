@@ -1,7 +1,8 @@
 import type { Attempt, Question } from "./types";
+import { DRILLS } from "./exams.ts";
 
 export type TopicState = "nuevo" | "reforzar" | "bien" | "dominado";
-export type Topic = { course: string; topic: string; total: number; seen: number; ok: number; state: TopicState; weight: number };
+export type Topic = { course: string; topic: string; total: number; seen: number; ok: number; state: TopicState; weight: number; exam: number };
 export const STATE_TEXT: Record<TopicState, string> = { nuevo: "Sin ver", reforzar: "Por reforzar", bien: "Vas bien", dominado: "Dominado" };
 
 /** Con menos preguntas no se puede afirmar que un tema está dominado. */
@@ -19,16 +20,16 @@ export function topicMap(bank: Question[], history: Attempt[]): Topic[] {
   }));
   const m = new Map<string, Topic>();
   by.forEach((q) => {
-    const k = q.curso + "|" + q.tema, t = m.get(k) ?? { course: q.curso, topic: q.tema, total: 0, seen: 0, ok: 0, state: "nuevo" as const, weight: 0 };
-    t.total++; if (last.has(q.id)) { t.seen++; if (last.get(q.id)) t.ok++; }
+    const k = q.curso + "|" + q.tema, t = m.get(k) ?? { course: q.curso, topic: q.tema, total: 0, seen: 0, ok: 0, state: "nuevo" as const, weight: 0, exam: 0 };
+    t.total++; if (q.examId !== DRILLS) t.exam++; if (last.has(q.id)) { t.seen++; if (last.get(q.id)) t.ok++; }
     m.set(k, t);
   });
   return [...m.values()].map((t) => {
     const p = t.seen ? t.ok / t.seen : 0;
     const state: TopicState = !t.seen ? "nuevo" : p < 0.6 ? "reforzar" : t.seen >= ENOUGH && p >= 0.8 ? "dominado" : "bien";
     // Cuánto aparece en los exámenes por cuánto se falla. Sin respuestas se supone la mitad.
-    return { ...t, state, weight: t.total * (1 - (t.ok + 1) / (t.seen + 2)) };
-  }).sort((a, b) => b.total - a.total || a.topic.localeCompare(b.topic, "es"));
+    return { ...t, state, weight: t.exam * (1 - (t.ok + 1) / (t.seen + 2)) };
+  }).sort((a, b) => b.exam - a.exam || a.topic.localeCompare(b.topic, "es"));
 }
 
 /** Los temas donde una hora de estudio rinde más. */

@@ -1,11 +1,12 @@
 export type ExamType = "UNASAM" | "BECA18";
 export type Mode = "SIMULACRO" | "PRACTICA";
-/** `texto` reemplaza a la imagen cuando la lectura ya está escrita. */
-export type Capture = { src: string; ancho: number; alto: number; texto?: string };
+/** `texto` reemplaza a la imagen cuando la lectura ya está escrita. `angosta` es la misma imagen con renglones cortos, para celular. */
+export type Capture = { src: string; ancho: number; alto: number; texto?: string; angosta?: { src: string; ancho: number; alto: number } };
 
 export type Question = {
   id: number; numero: number; curso: string; tema: string; dificultad: 1 | 2 | 3;
-  captura: Capture; lectura: Capture | null;
+  /** Los ejercicios de práctica no salen de un examen: no tienen escaneo. */
+  captura: Capture | null; lectura: Capture | null;
   /** Pregunta escrita: enunciado y alternativas en HTML propio, con las fórmulas de LaTeX ya convertidas. */
   texto?: { e: string; o: string[] };
   clave: string; claveDudosa: boolean; solucion: string;

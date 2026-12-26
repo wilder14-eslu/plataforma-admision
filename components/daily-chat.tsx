@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Question, Task } from "@/lib/types";
 import type { Bank } from "@/lib/bank";
-import { LETTERS } from "@/lib/exams";
+import { LETTERS, refOf } from "@/lib/exams";
 import { courseText, dailyKey, hintOf, taskQuestions, understand, type DailyRun } from "@/lib/daily";
 import { readLocal, writeLocal } from "@/lib/store";
 import { useSession } from "./session";
@@ -58,7 +58,7 @@ export function DailyChat({ task, bank, onClose, pin }: { task: Task; bank: Bank
 function Turn({ q, n, total, a, hint, sameText, tail, next }: { q: Question; n: number; total: number; a?: DailyRun["r"][number]; hint: boolean; sameText: boolean; tail?: React.Ref<HTMLDivElement>; next: boolean }) {
   const ok = a?.a === q.key;
   return <>
-    <div className="msg wide" ref={a || hint ? undefined : tail}><p><b>Ejercicio {n} de {total}</b> <span className="mut sm">{q.tema}. {q.examName}, pregunta {q.numero}.</span></p>
+    <div className="msg wide" ref={a || hint ? undefined : tail}><p><b>Ejercicio {n} de {total}</b> <span className="mut sm">{q.tema}. {refOf(q)}.</span></p>
       {q.lectura && !sameText && <Reading q={q} />}{q.lectura && sameText && <p className="mut sm">Usa el mismo texto del ejercicio anterior.</p>}
       <Statement q={q} options /></div>
     {hint && <><div className="msg me" ref={a ? undefined : tail}>Una pista</div><div className="msg"><Rich text={hintOf(q)!} /><p>Sigue desde ahí.</p></div></>}

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Capture as Cap, Question } from "@/lib/types";
-import { LETTERS, LEVELS } from "@/lib/exams";
+import { LETTERS, LEVELS, refOf } from "@/lib/exams";
 import { useSession } from "./session";
 
 export function Chips<T extends string | number>({ label, items, isOn, onPick }: { label: string; items: readonly T[]; isOn: (x: T) => boolean; onPick: (x: T) => void }) {
@@ -17,8 +17,8 @@ export function Reading({ q, eager }: { q: Question; eager?: boolean }) {
 }
 /** Enunciado de la pregunta: escrito si ya se transcribió; si no, la captura. Con `options` lista también las alternativas. */
 export function Statement({ q, eager, options }: { q: Question; eager?: boolean; options?: boolean }) {
-  if (!q.texto) return <Picture key={q.id} c={q.captura} eager={eager} alt={`Pregunta ${q.numero}, ${q.examName}: ${q.tema}`} />;
-  return <div className="qt"><Html html={q.texto.e} />{options && <ol className="alts">{q.texto.o.map((o, i) => <li key={i}><b>{LETTERS[i]}</b><Html as="span" html={o} /></li>)}</ol>}</div>;
+  if (!q.texto && q.captura) return <Picture key={q.id} c={q.captura} eager={eager} alt={`Pregunta ${q.numero}, ${q.examName}: ${q.tema}`} />;
+  return <div className="qt"><Html html={q.texto!.e} />{options && <ol className="alts">{q.texto!.o.map((o, i) => <li key={i}><b>{LETTERS[i]}</b><Html as="span" html={o} /></li>)}</ol>}</div>;
 }
 
 /** Captura original de la pregunta. Al tocarla se amplía. */
@@ -27,8 +27,11 @@ export function Picture({ c, alt, eager }: { c: Cap; alt: string; eager?: boolea
   if (bad > 1) return <p className="not">No se pudo cargar la imagen. <button onClick={() => setBad(0)}>Cargar otra vez</button></p>;
   return (
     <button type="button" className={"cap" + (zoom ? " z" : "")} style={{ maxWidth: c.ancho < 900 ? 620 : 820 }} onClick={() => setZoom(!zoom)} aria-label={(zoom ? "Reducir: " : "Ampliar: ") + alt}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img key={bad} src={c.src} width={c.ancho} height={c.alto} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setBad(bad + 1)} />
+      <picture key={bad}>
+        {c.angosta && !zoom && <source media="(max-width:640px)" srcSet={c.angosta.src} width={c.angosta.ancho} height={c.angosta.alto} />}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={c.src} width={c.ancho} height={c.alto} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" onError={() => setBad(bad + 1)} />
+      </picture>
     </button>
   );
 }
@@ -52,17 +55,17 @@ export function Solution({ q }: { q: Question }) {
     <div className="sol">
       <b>{q.type === "BECA18" ? "Clave oficial" : q.claveDudosa ? "Clave dudosa" : "Clave propuesta"}: {q.clave}</b>
       <Rich text={q.solucion} />
-      <p className="mut sm">{q.claveDudosa && "No cuenta para el puntaje. "}Solución sin revisar por un docente. {q.curso}: {q.tema}. Dificultad {LEVELS[q.dificultad].toLowerCase()}. Pregunta {q.numero}, {q.examName}.</p>
-      {q.texto && <Scan q={q} />}
+      <p className="mut sm">{q.claveDudosa && "No cuenta para el puntaje. "}Solución sin revisar por un docente. {q.curso}: {q.tema}. Dificultad {LEVELS[q.dificultad].toLowerCase()}. {refOf(q)}.</p>
+      {q.texto && q.captura && <Scan q={q} c={q.captura} />}
       <QuestionTools q={q} />
     </div>
   );
 }
 
 /** El escaneo del examen, por si el alumno quiere comparar el texto. */
-function Scan({ q }: { q: Question }) {
+function Scan({ q, c }: { q: Question; c: Cap }) {
   const [open, setOpen] = useState(false);
-  return <details onToggle={(e) => setOpen(e.currentTarget.open)}><summary>Ver el escaneo original</summary>{open && <Picture c={q.captura} alt={`Escaneo de la pregunta ${q.numero}, ${q.examName}`} />}</details>;
+  return <details onToggle={(e) => setOpen(e.currentTarget.open)}><summary>Ver el escaneo original</summary>{open && <Picture c={c} alt={`Escaneo de la pregunta ${q.numero}, ${q.examName}`} />}</details>;
 }
 
 function QuestionTools({ q }: { q: Question }) {

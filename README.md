@@ -1,6 +1,8 @@
 # Cumbre: preparación gratuita para estudiantes de Áncash
 
-**[Abrir la aplicación](https://plataforma-admision.amplify.app/)** | [Ver becas, sin crear cuenta](https://plataforma-admision.amplify.app/despega) | [Autor](#autor)
+**Aplicación en línea: [https://plataforma-admision.amplify.app](https://plataforma-admision.amplify.app/)**
+
+[Probar 10 preguntas sin cuenta](https://plataforma-admision.amplify.app/probar) | [Ver becas](https://plataforma-admision.amplify.app/despega) | [Autor](#autor)
 
 Cumbre es una plataforma web para prepararse para el examen de admisión de la UNASAM (Área A, Ingenierías) y para Beca 18. La diseñé, la construí y la publiqué con una condición: **que funcione sin pagar servicios**.
 
@@ -20,29 +22,33 @@ Un estudiante de Áncash que postula a la UNASAM encuentra exámenes pasados en 
 | Necesidad del estudiante | Qué construí |
 |---|---|
 | «¿Me alcanza para mi carrera?» | Pronóstico del puntaje con un rango probable, comparado con los puntajes de ingreso de 12 carreras desde 2016 |
-| «¿Qué estudio hoy?» | Mapa de 176 temas que señala dónde conviene practicar, plan según su horario y repaso de errores |
-| «Quiero practicar con preguntas reales» | Simulador con 1003 preguntas de 13 exámenes, más 144 ejercicios propios, con solución paso a paso |
+| «¿Qué estudio hoy?» | Mapa de 180 temas que señala dónde conviene practicar, plan según su horario y repaso de errores |
+| «Quiero practicar con preguntas reales» | Simulador con 1003 preguntas de 13 exámenes y 144 ejercicios propios, con solución paso a paso |
+| «En el celular no leo los escaneos» | Preguntas convertidas a texto, con fórmulas en LaTeX, tablas y figuras redibujadas |
 | «Mi internet es inestable» | Los exámenes quedan guardados en el equipo y el avance se envía cuando vuelve la conexión |
 | «No sé a qué beca postular» | Despega: preguntas cortas que muestran qué becas revisar, con fechas, requisitos y web oficial |
-| «Prefiero estudiar desde un chat» | Bot de WhatsApp que envía ejercicios y corrige la respuesta (en prueba) |
+| «Prefiero estudiar desde un chat» | Bot de WhatsApp conectado a la API de Meta: recibe mensajes y vincula la cuenta. La práctica por chat está construida y probada en simulación |
 
-| Mapa de temas | Despega: becas |
+| Una pregunta con su solución | Mapa de temas |
 |---|---|
-| ![Mapa de temas con recomendaciones](docs/img/pantalla_mapa_temas.png) | ![Buscador de becas](docs/img/pantalla_despega.png) |
+| ![Pregunta de Física con figura, respuesta y solución](docs/img/pantalla_pregunta.png) | ![Mapa de temas con recomendaciones](docs/img/pantalla_mapa_temas.png) |
+
+![Despega, el buscador de becas](docs/img/pantalla_despega.png)
 
 ## Arquitectura
 
 ![Arquitectura de Cumbre](docs/img/arquitectura_cumbre.png)
 
-Casi todo se calcula en el navegador y las páginas son estáticas. Solo el tutor y el bot ejecutan código en el servidor. Así la web responde rápido y cuida el plan gratuito. El avance de cada parte está en [Estado actual](#estado-actual).
+Casi todo se calcula en el navegador y las páginas son estáticas. Solo el tutor y el bot ejecutan código en el servidor. Así la web responde rápido y cuida el plan gratuito.
 
 | Capa | Tecnologías |
 |---|---|
 | **Web** | Next.js, React, TypeScript, modo sin conexión con service worker |
+| **Contenido** | LaTeX convertido a HTML con KaTeX antes de publicar, figuras en SVG |
 | **Datos** | PostgreSQL 17, 14 tablas con reglas por fila, 5 migraciones versionadas |
 | **IA y modelado** | Regresión bayesiana, RAG con BM25, Amazon Bedrock |
 | **Integraciones** | API de WhatsApp de Meta, calendario, Better Auth |
-| **Publicación** | GitHub y AWS Amplify Gen 3, con 16 pruebas automáticas antes de publicar |
+| **Publicación** | GitHub y AWS Amplify Gen 3, con 17 pruebas automáticas antes de publicar |
 
 ## Decisiones de producto
 
@@ -62,6 +68,10 @@ Casi todo se calcula en el navegador y las páginas son estáticas. Solo el tuto
 
 **El bot no respondía y no mostraba ningún error.** Agregué un registro del motivo, sin guardar mensajes ni números. Mostró que la firma no coincidía por una clave mal guardada. Al corregirla, el bot empezó a recibir mensajes y a conectar cuentas.
 
+**Las preguntas eran imágenes escaneadas.** En el celular se leían mal y no se podían buscar. Pasé las 1003 a texto, redibujé las figuras y comparé el resultado con los escaneos, con lectura automática y revisión visual.
+
+**Unos ejercicios nuevos no se habrían guardado.** Al agregarlos encontré que sus números superaban el máximo que acepta la base. Cambié el rango antes de publicar y agregué una prueba que lo vigila.
+
 ## Pronóstico del puntaje
 
 Lo evalué con 20 000 estudiantes simulados (`python docs/evaluar_pronostico.py`):
@@ -74,27 +84,30 @@ Lo evalué con 20 000 estudiantes simulados (`python docs/evaluar_pronostico.py`
 
 El intervalo del 80 % contuvo el resultado en el 78.1 % de los casos.
 
-**Límite:** los datos son simulados y siguen supuestos parecidos a los del modelo, así que el resultado es optimista. Falta compararlo con puntajes reales.
+**Límite:** los datos son simulados y siguen supuestos parecidos a los del modelo, así que el resultado es optimista. La validación con puntajes reales es parte de la siguiente etapa.
 
 ## Tutor con IA
 
 1. **Filtra** señales de crisis, contenido para adultos y pedidos de trampa.
 2. **Quita** los correos, celulares y DNI que reconoce.
-3. **Busca** entre 1110 fragmentos de temarios, reglamentos y bases.
+3. **Busca** entre 1677 fragmentos de soluciones, temarios, reglamentos y bases.
 4. **Responde** con esos fragmentos y cita la fuente. Sin una cita válida, no se presenta como verificada.
 5. **Limita** el uso a 15 preguntas diarias por estudiante y 2500 al mes en total.
 
-## Estado actual
+## Versión 1
 
-| Componente | Estado |
+| Componente | Qué incluye |
 |---|---|
-| Web, simulador, pronóstico, plan, mapa de temas y becas | En línea |
-| Bot de WhatsApp | Recibe mensajes reales y conecta cuentas. Falta resolver el envío de respuestas |
-| Tutor con IA | Construido y probado con un modelo simulado. Falta que AWS habilite Bedrock en la cuenta |
-| Soluciones de la UNASAM | Propuestas. Falta la revisión de un docente |
-| Uso con estudiantes | Todavía no empieza el piloto |
+| **Banco de preguntas** | 13 exámenes: 10 ordinarios de la UNASAM (2017-II a 2026-II) y 3 de Beca 18 (2023 a 2025) |
+| **Simulador** | Examen completo, práctica por tema, repaso de errores y simulacro sin cuenta |
+| **Pronóstico, plan y mapa de temas** | Cálculo en el navegador, con pruebas automáticas |
+| **Despega** | Buscador de becas con requisitos, fechas y web oficial |
+| **Tutor con IA** | Búsqueda en el material, Amazon Bedrock y citas de la fuente |
+| **Bot de WhatsApp** | Recibe mensajes reales y vincula cuentas, con el número de prueba de Meta |
+| **Uso sin conexión** | Exámenes guardados en el equipo y envío del avance al volver la señal |
+| **Calidad** | 17 pruebas que se ejecutan antes de cada publicación |
 
-**Siguiente paso:** un piloto con estudiantes de Áncash para medir si vuelven a practicar, si mejoran entre simulacros y qué tan cerca queda el pronóstico de su puntaje real.
+**Siguiente etapa:** un piloto con estudiantes de Áncash para medir si vuelven a practicar, si mejoran entre simulacros y qué tan cerca queda el pronóstico de su puntaje real.
 
 ## Lo que aprendí
 
@@ -127,6 +140,11 @@ npm test
 
 Abre `http://localhost:3000`. Sin servidor funciona en modo de prueba y guarda los datos en el navegador. La configuración completa está en [LEEME.md](LEEME.md).
 
+## Fuentes de los exámenes
+
+- **UNASAM:** [portal de admisión](https://admision.unasam.edu.pe/)
+- **Beca 18, PRONABEC:** exámenes de las convocatorias [2023](https://www.pronabec.gob.pe/wp-content/uploads/2026/10/examen-1-beca-18-convocatoria-2023.pdf), [2024](https://www.pronabec.gob.pe/wp-content/uploads/2026/10/examen-2-beca-18-convocatoria-2024.pdf) y [2025](https://www.pronabec.gob.pe/wp-content/uploads/2026/10/examen-3-beca-18-convocatoria-2025.pdf)
+
 ## Autor
 
 **Wilder Espinoza Luna**. Estudio el último año de Estadística en la Universidad Nacional Mayor de San Marcos. Me interesan los roles de ML Engineer y AI Engineer en los que pueda convertir datos y modelos en productos útiles.
@@ -135,4 +153,4 @@ Abre `http://localhost:3000`. Sin servidor funciona en modo de prueba y guarda l
 
 ---
 
-Proyecto independiente, sin relación con la UNASAM ni con PRONABEC. Las claves de la UNASAM son propuestas y no oficiales. Las de Beca 18 son las publicadas por PRONABEC.
+Proyecto independiente, sin relación con la UNASAM ni con PRONABEC. Las claves y soluciones de la UNASAM son propuestas, no oficiales. Las claves de Beca 18 son las publicadas por PRONABEC.

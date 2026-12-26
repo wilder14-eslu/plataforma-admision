@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { ExamType, Mode } from "@/lib/types";
 import type { Bank } from "@/lib/bank";
-import { EXAMS, LEVELS, byReading, pick, shuffle, toggle } from "@/lib/exams";
+import { EXAMS, LEVELS, byReading, fullExams, pick, shuffle, toggle } from "@/lib/exams";
 import { forecast, pendingErrors } from "@/lib/stats";
 import { dueReview } from "@/lib/review";
 import { Chips } from "./ui";
@@ -18,7 +18,7 @@ export function Setup({ type, setType, bank, onStart }: { type: ExamType; setTyp
   const pool = inExams.filter((q) => (!courses.length || courses.includes(q.curso)) && (!tp.length || tp.includes(q.tema)) && (!levels.length || levels.includes(LEVELS[q.dificultad])));
   const max = Math.min(pool.length, X.total), n = Math.min(count, max), errors = pendingErrors(history, bank.by), favs = favorites.filter((f) => bank.by.has(f)), P = type === "BECA18" ? forecast(history, bank.by, type) : null;
   const review = (ids: number[]) => onStart("PRACTICA", shuffle(ids).slice(0, 80).sort((a, b) => byReading(bank.by.get(a)!, bank.by.get(b)!)));
-  const full = () => { const o = exams.length ? exams : names, e = o[Math.floor(Math.random() * o.length)]; onStart("SIMULACRO", bank.list.filter((q) => q.examName === e).sort((a, b) => a.numero - b.numero).map((q) => q.id)); };
+  const full = () => { const all = fullExams(bank.list, type), mine = all.filter((id) => exams.includes(bank.list.find((q) => q.examId === id)!.examName)), o = mine.length ? mine : all, e = o[Math.floor(Math.random() * o.length)]; onStart("SIMULACRO", bank.list.filter((q) => q.examId === e).sort((a, b) => a.numero - b.numero).map((q) => q.id)); };
   const short = (x: string) => x.replace(/^(UNASAM|Beca 18) /, "");
   const due = dueReview(history, bank.by), [open, setOpen] = useState(false);
   return (<>

@@ -45,6 +45,15 @@
   "pesoCapturasKB": 2357
  },
  {
+  "id": "unasam-2019-ii",
+  "nombre": "UNASAM 2019-II",
+  "tipo": "UNASAM",
+  "opciones": 5,
+  "preguntas": 85,
+  "dudosas": 4,
+  "pesoCapturasKB": 1411
+ },
+ {
   "id": "beca18-2025",
   "nombre": "Beca 18 2025",
   "tipo": "BECA18",

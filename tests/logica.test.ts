@@ -4,6 +4,7 @@ import type { Attempt, Question } from "../lib/types.ts";
 import { chance, forecast, score } from "../lib/stats.ts";
 import { dueReview } from "../lib/review.ts";
 import { nextTopics, topicMap, topicQuestions } from "../lib/topics.ts";
+import { fullExams } from "../lib/exams.ts";
 import { weekStreak } from "../lib/streak.ts";
 import { understand } from "../lib/daily.ts";
 import { guard, scrub } from "../server/guard.ts";
@@ -66,4 +67,8 @@ test("racha: semanas seguidas, y la semana en curso no la rompe", () => {
   assert.deepEqual(weekStreak([at(-14), at(-7), at(-1)], lunes), { weeks: 2, thisWeek: false });
   assert.deepEqual(weekStreak([at(-14), at(-7), at(6)], lunes + 6 * DAY), { weeks: 3, thisWeek: true });
   assert.deepEqual(weekStreak([at(-14)], lunes), { weeks: 0, thisWeek: false });
+});
+test("el examen completo solo usa exámenes con todas sus preguntas", () => {
+  const list = [...Array.from({ length: 80 }, (_, i) => q(i + 1, "x", { examId: "nuevo" })), ...Array.from({ length: 85 }, (_, i) => q(i + 201, "x", { examId: "antiguo" }))];
+  assert.deepEqual(fullExams(list, "UNASAM"), ["nuevo"]);
 });

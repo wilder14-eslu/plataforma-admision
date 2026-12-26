@@ -20,8 +20,8 @@ Un estudiante de Áncash que postula a la UNASAM encuentra exámenes pasados en 
 | Necesidad del estudiante | Qué construí |
 |---|---|
 | «¿Me alcanza para mi carrera?» | Pronóstico del puntaje con un rango probable, comparado con los puntajes de ingreso de 12 carreras desde 2016 |
-| «¿Qué estudio hoy?» | Mapa de 164 temas que señala dónde conviene practicar, plan según su horario y repaso de errores |
-| «Quiero practicar con preguntas reales» | Simulador con 580 preguntas de 8 exámenes, con solución paso a paso |
+| «¿Qué estudio hoy?» | Mapa de 176 temas que señala dónde conviene practicar, plan según su horario y repaso de errores |
+| «Quiero practicar con preguntas reales» | Simulador con 665 preguntas de 9 exámenes, con solución paso a paso |
 | «Mi internet es inestable» | Los exámenes quedan guardados en el equipo y el avance se envía cuando vuelve la conexión |
 | «No sé a qué beca postular» | Despega: preguntas cortas que muestran qué becas revisar, con fechas, requisitos y web oficial |
 | «Prefiero estudiar desde un chat» | Bot de WhatsApp que envía ejercicios y corrige la respuesta (en prueba) |
@@ -42,7 +42,7 @@ Casi todo se calcula en el navegador y las páginas son estáticas. Solo el tuto
 | **Datos** | PostgreSQL 17, 14 tablas con reglas por fila, 5 migraciones versionadas |
 | **IA y modelado** | Regresión bayesiana, RAG con BM25, Amazon Bedrock |
 | **Integraciones** | API de WhatsApp de Meta, calendario, Better Auth |
-| **Publicación** | GitHub y AWS Amplify Gen 3, con 15 pruebas automáticas antes de publicar |
+| **Publicación** | GitHub y AWS Amplify Gen 3, con 16 pruebas automáticas antes de publicar |
 
 ## Decisiones de producto
 

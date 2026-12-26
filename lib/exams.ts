@@ -52,3 +52,9 @@ export function pick(pool: Question[], n: number): number[] {
     return shuffle(a).slice(0, k).sort(byReading);
   }).map((q) => q.id);
 }
+
+/** Exámenes que están completos en el banco. Los antiguos tenían otro formato y solo aportan preguntas sueltas. */
+export function fullExams(list: Question[], type: ExamType): string[] {
+  const n = new Map<string, number>(); list.forEach((q) => n.set(q.examId, (n.get(q.examId) ?? 0) + 1));
+  return [...n].filter(([, c]) => c === EXAMS[type].total).map(([id]) => id);
+}

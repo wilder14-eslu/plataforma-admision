@@ -1,5 +1,5 @@
 import type { Attempt, ExamType, Plan, Question } from "./types";
-import { EXAMS, UNASAM_DATE, shuffle, byReading, pick } from "./exams.ts";
+import { EXAMS, UNASAM_DATE, shuffle, byReading, fullExams, pick } from "./exams.ts";
 
 export const DAYS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -64,7 +64,7 @@ export function week(P: Plan, type: ExamType, mon: Date, bank: Question[], by: M
 export function sessionQuestions(o: Session, type: ExamType, bank: Question[], by: Map<number, Question>, history: Attempt[]): number[] {
   if (o.kind === "sim") {
     if (o.n < EXAMS[type].total) return pick(bank, o.n);
-    const ids = [...new Set(bank.map((q) => q.examId))], one = ids[Math.floor(Math.random() * ids.length)];
+    const ids = fullExams(bank, type), one = ids[Math.floor(Math.random() * ids.length)];
     return bank.filter((q) => q.examId === one).sort((a, b) => a.numero - b.numero).map((q) => q.id);
   }
   const known = new Set<number>();

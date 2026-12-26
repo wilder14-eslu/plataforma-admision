@@ -9,7 +9,7 @@ import { Compare } from "./compare";
 
 const topicOf = (q: Question) => (q.curso === "Comprensión lectora" ? "Lectura: " + q.tema.toLowerCase() : q.tema);
 
-export function Report({ h, bank, history, onPractice }: { h: Attempt; bank: Bank; history: Attempt[]; onPractice: (ids: number[]) => void }) {
+export function Report({ h, bank, history, onPractice, guest }: { guest?: boolean; h: Attempt; bank: Bank; history: Attempt[]; onPractice: (ids: number[]) => void }) {
   const [every, setEvery] = useState(h.answers.every((x) => x.a === bank.by.get(x.n)?.key));
   const by = bank.by, X = EXAMS[h.type], all = h.answers.filter((x) => by.get(x.n)), s = score(all, by, h.type), r = s.valid, N = s.n || 1, out = all.length - r.length;
   const C = groupBy(r, by, (q) => q.curso), T = groupBy(r, by, topicOf), D = groupBy(r, by, (q) => LEVELS[q.dificultad]).sort((a, b) => LEVELS.indexOf(a.k) - LEVELS.indexOf(b.k));
@@ -32,7 +32,7 @@ export function Report({ h, bank, history, onPractice }: { h: Attempt; bank: Ban
     {out > 0 && <p className="mut sm">{out === 1 ? "1 pregunta con clave dudosa no cuenta" : `${out} preguntas con clave dudosa no cuentan`} en este puntaje.</p>}
     <div className="grid2"><div className="card"><h3>Te va bien</h3>{list(good, "Todavía ningún tema llega a 70% con dos o más preguntas.")}</div><div className="card"><h3>Debes reforzar</h3>{list(bad, "Ningún tema quedó por debajo de 60%.")}</div></div>
     <div className="row" style={{ marginTop: 18 }}><button className="go" disabled={!pool.length} onClick={() => onPractice(pick(pool, Math.min(20, pool.length)))}>Practicar lo que debo reforzar</button><button disabled={!miss.length} onClick={() => onPractice(miss)}>Repetir mis errores ({miss.length})</button></div>
-    <Compare type={h.type} bank={bank} history={history} est={est} />
+    {!guest && <Compare type={h.type} bank={bank} history={history} est={est} />}
     <h3 className="h">Aciertos por curso</h3>{bars(C)}
     <details className="a"><summary><b>Aciertos por tema ({T.length})</b></summary>{bars(T)}</details><details className="a"><summary><b>Aciertos por dificultad</b></summary>{bars(D)}</details>
     <h3 className="h">Uso del tiempo</h3>

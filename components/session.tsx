@@ -1,15 +1,17 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { Attempt, ExamType, Plan, Profile, Task } from "@/lib/types";
 import { loadBank, type Bank } from "@/lib/bank";
 import { backend, hasBackend } from "@/lib/backend";
+import { takeGuest } from "@/lib/guest";
 import { makeStore, readLocal, writeLocal, type Store } from "@/lib/store";
 
 type User = { id: string; email: string };
 type Ctx = {
   status: "loading" | "out" | "in" | "error"; user: User | null; store: Store | null;
   profile: Profile | null; history: Attempt[]; plans: Partial<Record<ExamType, Plan>>; favorites: number[]; tasks: Task[]; pending: number;
-  refresh(): Promise<void>; enterLocal(email: string): void; signOut(): Promise<void>;
+  /** Con "known" se evita preguntar de nuevo quién ingresó. */
+  refresh(known?: User): Promise<void>; enterLocal(email: string): void; signOut(): Promise<void>;
   saveProfile(p: Profile): Promise<void>; finish(a: Attempt): Promise<void>; retry(): Promise<void>;
   savePlan(t: ExamType, p: Plan): Promise<void>; setDone(t: ExamType, date: string, on: boolean): Promise<void>;
   setFavorite(id: number, on: boolean): Promise<void>;
@@ -45,21 +47,30 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     setPending(readLocal<Attempt[]>(queueKey(id), []).length);
   }, []);
 
-  const refresh = useCallback(async (hasCopy = false) => {
+  const turn = useRef(0);
+  const refresh = useCallback(async (hasCopy = false, known?: User, quiet = false) => {
+    // Si mientras tanto empezó otra carga (por ejemplo, ingresó), esta respuesta ya no vale.
+    const mine = ++turn.current, old = () => mine !== turn.current;
     try {
-      let u: User | null = null;
-      if (hasBackend) {
+      let u: User | null = known ?? null;
+      if (u) { /* viene de ingresar o crear la cuenta */ } else if (hasBackend) {
         const { data, error } = await backend().auth.getSession();
         if (error && error.status === 0) throw error;
         if (data?.session) u = { id: data.session.user.id, email: data.session.user.email ?? "" };
       } else u = readLocal<User | null>(LOCAL, null);
-      if (!u) { const old = readLocal<string | null>(LAST, null); if (old) { writeLocal(copyKey(old), null); writeLocal(LAST, null); } setUser(null); setProfile(null); setHistory([]); setPlans({}); setFavorites([]); setTasks([]); setPending(0); setStatus("out"); return; }
-      const s = makeStore(u.id), p = await s.profile();
-      if (p) await flush(u.id, s);
-      const [h, pl, f, tk] = await Promise.all([s.attempts(), s.plans(), s.favorites(), s.tasks()]);
+      if (old()) return;
+      if (!u) { const last = readLocal<string | null>(LAST, null); if (last) { writeLocal(copyKey(last), null); writeLocal(LAST, null); } setUser(null); setProfile(null); setHistory([]); setPlans({}); setFavorites([]); setTasks([]); setPending(0); setStatus("out"); return; }
+      const s = makeStore(u.id), rest = () => Promise.all([s.attempts(), s.plans(), s.favorites(), s.tasks()]);
+      // Todo se pide junto. Solo si hay simulacros por enviar se espera, para que aparezcan en la lista.
+      const first = readLocal<Attempt[]>(queueKey(u.id), []).length ? null : rest();
+      first?.catch(() => {});
+      const p = await s.profile();
+      if (p && !first) await flush(u.id, s);
+      const [h, pl, f, tk] = await (first ?? rest());
+      if (old()) return;
       const queued = readLocal<Attempt[]>(queueKey(u.id), []).filter((x) => !h.some((y) => y.id === x.id));
       setUser((o) => (o?.id === u.id ? o : u)); setProfile(p); setHistory([...h, ...queued]); setPlans(pl); setFavorites(f); setTasks(tk); setStatus("in"); setOffline(false); setSyncedAt(Date.now());
-    } catch { if (hasCopy) setOffline(true); else setStatus("error"); }
+    } catch { if (old()) return; if (hasCopy) setOffline(true); else if (!quiet) setStatus("error"); }
   }, [flush]);
 
   useEffect(() => {
@@ -69,7 +80,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setUser(c.user); setProfile(c.profile); setHistory(c.history); setPlans(c.plans); setFavorites(c.favorites); setTasks(c.tasks ?? []); setPending(queued.length); setSyncedAt(c.at); setStatus("in");
       if (Date.now() - c.at < FRESH && !queued.length) return;
     }
-    void refresh(Boolean(c));
+    // Equipo sin cuenta guardada: se muestra el ingreso de inmediato y la sesión se comprueba detrás.
+    if (!id && hasBackend) setStatus("out");
+    void refresh(Boolean(c), undefined, !id);
   }, [refresh]);
 
   // Mantiene al día la copia del equipo.
@@ -79,13 +92,17 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   }, [status, user, profile, history, plans, favorites, tasks, syncedAt]);
 
   const value: Ctx = {
-    status, user, store, profile, history, plans, favorites, tasks, pending, focus, setFocus, offline, syncedAt, refresh: () => refresh(true),
+    status, user, store, profile, history, plans, favorites, tasks, pending, focus, setFocus, offline, syncedAt, refresh: (known) => refresh(!known, known),
     enterLocal(email) { writeLocal(LOCAL, { id: email.trim().toLowerCase(), email }); void refresh(); },
     async signOut() {
       if (hasBackend) { const { error } = await backend().auth.signOut(); if (error) throw error; } else writeLocal(LOCAL, null);
       if (user) { writeLocal(copyKey(user.id), null); writeLocal(`adm.${user.id}.enCurso`, null); writeLocal(`adm.${user.id}.diario`, null); writeLocal(`adm.${user.id}.tutor`, null); if (hasBackend) writeLocal(`adm.${user.id}.lectura`, null); } writeLocal(LAST, null); await refresh();
     },
-    async saveProfile(p) { await store!.saveProfile(p); setProfile(p); },
+    async saveProfile(p) {
+      const first = !profile; await store!.saveProfile(p); setProfile(p);
+      // Cuenta recién creada: recibe el simulacro que hizo antes de registrarse.
+      const g = first ? takeGuest() : null; if (g) await value.finish(g);
+    },
     async finish(a) {
       setHistory((h) => [...h, a]);
       try { await store!.addAttempt(a, await loadBank(a.type)); if (readLocal<Attempt[]>(queueKey(user!.id), []).length) await flush(user!.id, store!); setOffline(false); }

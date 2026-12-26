@@ -28,7 +28,7 @@ const ALL: [href: string, name: string, icon: React.ReactNode][] = [
 /** En el celular, las cuatro más usadas quedan al alcance del pulgar. El resto está en Menú. */
 const DOCK = ["/", "/simulador", "/diario", "/progreso"];
 /** Se ven sin cuenta. Despega es abierto para que cualquiera pueda compartir una beca. */
-const OPEN = ["/restablecer", "/privacidad", "/despega"];
+const OPEN = ["/restablecer", "/privacidad", "/despega", "/probar"];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(), s = useSession(), { due } = useAgenda(), inside = s.status === "in" && s.profile, free = OPEN.includes(path);

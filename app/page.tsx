@@ -13,6 +13,7 @@ import { CAREERS, EXAMS, byReading, pick } from "@/lib/exams";
 import { BECA_DEFAULT, becaCalc } from "@/lib/beca";
 import { forecast } from "@/lib/stats";
 import { dueReview } from "@/lib/review";
+import { weekStreak } from "@/lib/streak";
 import { useAgenda } from "@/components/use-agenda";
 import { courseText } from "@/lib/daily";
 import { day, daysBetween, iso, monday, sessionQuestions, week } from "@/lib/plan";
@@ -34,9 +35,11 @@ export default function Home() {
   const car = s.profile!.carrera && CAREERS[s.profile!.carrera] ? s.profile!.carrera : "Ingeniería Civil", goal = type === "UNASAM" ? CAREERS[car][0] : Math.max(B.target, B.m.minimo), max = EXAMS[type].total * EXAMS[type].ok;
   const left = plan?.exam ? daysBetween(day(today), day(plan.exam)) : null, session = now && (now.kind === "sim" || now.kind === "study") && !plan!.done.includes(today) ? now : null, sims = 4 - P.used.length;
   const weekDone = plan ? plan.done.filter((d) => +day(d) >= +monday(day(today))).length : 0, gap = needed(goal, type, P.ready ? P.er : 1) - Math.round(P.p * EXAMS[type].total);
+  const streak = weekStreak(s.history);
   return <>
     <h1>Hola, {s.profile!.nombre}</h1>
     {left !== null && left > 0 && <p className="mut" style={{ marginTop: 8 }}>Faltan {left} días para el examen.{plan!.days.length > 0 && ` Esta semana llevas ${weekDone} de ${plan!.days.length} sesiones.`}</p>}
+    {streak.weeks > 1 ? <p style={{ marginTop: 8 }}><b>Llevas {streak.weeks} semanas seguidas practicando.</b>{!streak.thisWeek && " Haz una práctica esta semana para sumar otra."}</p> : streak.weeks === 1 && !streak.thisWeek ? <p style={{ marginTop: 8 }}>Practicaste la semana pasada. Haz una práctica esta semana y serán 2 seguidas.</p> : null}
     <Guide id="inicio" />
     {/* Una sola acción principal: lo que conviene hacer ahora. */}
     <div className="pen">{saved

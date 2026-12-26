@@ -42,7 +42,7 @@ Casi todo se calcula en el navegador y las páginas son estáticas. Solo el tuto
 | **Datos** | PostgreSQL 17, 14 tablas con reglas por fila, 5 migraciones versionadas |
 | **IA y modelado** | Regresión bayesiana, RAG con BM25, Amazon Bedrock |
 | **Integraciones** | API de WhatsApp de Meta, calendario, Better Auth |
-| **Publicación** | GitHub y AWS Amplify Gen 3, con 14 pruebas automáticas antes de publicar |
+| **Publicación** | GitHub y AWS Amplify Gen 3, con 15 pruebas automáticas antes de publicar |
 
 ## Decisiones de producto
 

@@ -1,6 +1,8 @@
 // Datos del sitio. COMPLETA responsable, domicilio y correo antes de publicar: la ley pide informarlos (DS 016-2024-JUS, art. 6).
 export const SITE = {
   name: "Cumbre",
+  // Dirección pública. Se usa al compartir enlaces. Si cambia, corrige también public/sitemap.xml y public/robots.txt.
+  url: "https://plataforma-admision.amplify.app",
   tagline: "Admisión UNASAM y Beca 18",
   owner: "Wilder Espinoza Luna",
   address: "San Luis, Áncash, Perú",

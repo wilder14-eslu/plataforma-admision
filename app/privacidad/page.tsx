@@ -13,6 +13,6 @@ export default function Privacy() {
     <h2>Cuánto tiempo</h2><p>Mientras tengas la cuenta. Las copias de seguridad se reemplazan cada mes.</p>
     <h2>Edad</h2><p>Desde los 14 años puedes aceptar esta política por tu cuenta. Si tienes menos, debe aceptarla y crear la cuenta tu madre, padre o tutor.</p>
     <h2>Tus derechos</h2><p>En Mi cuenta puedes corregir tu nombre y tu meta, y borrar tus datos. También puedes pedir por correo una copia de tus datos (respuesta en 20 días hábiles) o que se corrijan, se eliminen o dejen de usarse (10 días hábiles). Si no estás conforme, puedes acudir a la Autoridad Nacional de Protección de Datos Personales.</p>
-    <h2>En tu equipo</h2><p>Tu navegador guarda la sesión y una copia de tu avance para abrir rápido y sin internet. Se borra al cerrar sesión, salvo los resultados que aún no se hayan enviado. Ciérrala siempre si usas una computadora compartida.</p>
+    <h2>En tu equipo</h2><p>Tu navegador guarda la sesión y una copia de tu avance para abrir rápido y sin internet. Si haces un simulacro sin cuenta, el resultado queda solo en tu equipo; si creas tu cuenta ese día, pasa a ella. La copia de tu cuenta se borra al cerrar sesión, salvo los resultados que aún no se hayan enviado. Ciérrala siempre si usas una computadora compartida.</p>
   </article>;
 }

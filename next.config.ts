@@ -21,6 +21,8 @@ const security = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
+const PAGES = ["/", "/simulador", "/diario", "/whatsapp", "/plan", "/progreso", "/puntajes", "/biblioteca", "/asistente", "/cuenta", "/privacidad", "/restablecer"];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Amplify entrega estos dos valores en cada despliegue. Son públicos:
@@ -30,6 +32,8 @@ const nextConfig: NextConfig = {
     if (process.env.NODE_ENV !== "production") return [];
     return [
       { source: "/:path*", headers: security },
+      // Amplify deja guardar cada página una hora. Con no-cache el navegador pregunta si cambió, y al publicar todos ven lo nuevo.
+      ...PAGES.map((source) => ({ source, headers: [{ key: "Cache-Control", value: "public, no-cache" }] })),
       // Una captura nunca cambia: si se corrige, se guarda con otro nombre. Así se descarga una sola vez.
       { source: "/capturas/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       { source: "/pdf/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800" }] },

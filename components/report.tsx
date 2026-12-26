@@ -10,6 +10,7 @@ import { Compare } from "./compare";
 const topicOf = (q: Question) => (q.curso === "Comprensión lectora" ? "Lectura: " + q.tema.toLowerCase() : q.tema);
 
 export function Report({ h, bank, history, onPractice, guest }: { guest?: boolean; h: Attempt; bank: Bank; history: Attempt[]; onPractice: (ids: number[]) => void }) {
+  const [open, setOpen] = useState<number | null>(null);
   const [every, setEvery] = useState(h.answers.every((x) => x.a === bank.by.get(x.n)?.key));
   const by = bank.by, X = EXAMS[h.type], all = h.answers.filter((x) => by.get(x.n)), s = score(all, by, h.type), r = s.valid, N = s.n || 1, out = all.length - r.length;
   const C = groupBy(r, by, (q) => q.curso), T = groupBy(r, by, topicOf), D = groupBy(r, by, (q) => LEVELS[q.dificultad]).sort((a, b) => LEVELS.indexOf(a.k) - LEVELS.indexOf(b.k));
@@ -39,13 +40,15 @@ export function Report({ h, bank, history, onPractice, guest }: { guest?: boolea
     <p>{fast ? `${fast === 1 ? "1 error fue" : `${fast} errores fueron`} en menos de 30 segundos: lee la pregunta completa antes de marcar. ` : "No hubo errores por responder demasiado rápido. "}{slow ? `${slow === 1 ? "1 pregunta pasó" : `${slow} preguntas pasaron`} de ${clock(X.seconds * 1.5)}: en el examen, márcala y sigue.` : `Ninguna pregunta pasó de ${clock(X.seconds * 1.5)} minutos.`}</p>
     <h3 className="h">Solucionario</h3>
     <Chips label="Qué soluciones ver" items={[`Mis errores (${miss.length})`, `Todas (${all.length})`]} isOn={(x) => x.startsWith("Todas") === every} onPick={(x) => setEvery(x.startsWith("Todas"))} />
-    {all.map((x, i) => (every || x.a !== by.get(x.n)!.key) && <Solved key={x.n} x={x} i={i} q={by.get(x.n)!} />)}
+    <p className="mut sm">Toca un número para ver esa pregunta. Verde: bien. Rojo: mal. Sin color: en blanco.</p>
+    <div className="map res">{all.map((x, i) => { const ok = x.a === by.get(x.n)!.key; return <button key={x.n} className={ok ? "ok" : x.a === null ? "" : "no"} aria-label={`Pregunta ${i + 1}, ${ok ? "bien" : x.a === null ? "en blanco" : "mal"}`} onClick={() => { if (ok) setEvery(true); setOpen(x.n); setTimeout(() => { const d = document.getElementById("p" + x.n) as HTMLDetailsElement | null; if (!d) return; d.open = true; d.scrollIntoView({ block: "start" }); d.querySelector("summary")?.focus({ preventScroll: true }); }, 60); }}>{i + 1}</button>; })}</div>
+    {all.map((x, i) => (every || x.a !== by.get(x.n)!.key || x.n === open) && <Solved key={x.n} x={x} i={i} q={by.get(x.n)!} />)}
   </>;
 }
 
 function Solved({ x, i, q }: { x: Answer; i: number; q: Question }) {
   const [open, setOpen] = useState(false), ok = x.a === q.key;
-  return <details className="a" onToggle={(e) => setOpen(e.currentTarget.open)}><summary><span className={ok ? "okt" : "not"}>{ok ? "Bien" : x.a === null ? "En blanco" : "Mal"}</span><span>{i + 1}. {q.tema}</span></summary>
+  return <details className="a" id={"p" + x.n} onToggle={(e) => setOpen(e.currentTarget.open)}><summary><span className={ok ? "okt" : "not"}>{ok ? "Bien" : x.a === null ? "En blanco" : "Mal"}</span><span>{i + 1}. {q.tema}</span></summary>
     {open && <>{q.lectura && <Reading q={q} />}<Statement q={q} options /><p>{x.a === null ? "No respondiste" : `Marcaste ${LETTERS[x.a]}`}.</p><Solution q={q} /></>}
   </details>;
 }

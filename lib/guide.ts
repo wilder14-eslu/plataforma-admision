@@ -25,6 +25,8 @@ export const GUIDE: Record<GuideId, Text> = {
       ["Examen completo", "un examen entero, con el tiempo del examen real."],
       ["Repasar errores", "vuelve a lo que fallaste."],
       ["Elegir curso, tema y cantidad", "arma tu propia práctica."],
+      ["Descartar", "pulsa la equis junto a una alternativa para tacharla."],
+      ["Pista", "en una práctica puedes pedir el primer paso."],
     ],
     tip: "En un simulacro corre el tiempo y las soluciones salen al final. En una práctica no hay tiempo y ves la solución después de cada pregunta.",
   },

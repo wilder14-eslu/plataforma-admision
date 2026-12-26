@@ -25,6 +25,7 @@ Un estudiante de Áncash que postula a la UNASAM encuentra exámenes pasados en 
 | «¿Qué estudio hoy?» | Mapa de 180 temas que señala dónde conviene practicar, plan según su horario y repaso de errores |
 | «Quiero practicar con preguntas reales» | Simulador con 1003 preguntas de 13 exámenes y 144 ejercicios propios, con solución paso a paso |
 | «En el celular no leo los escaneos» | Preguntas convertidas a texto, con fórmulas en LaTeX, tablas y figuras redibujadas |
+| «Me trabo y no sé cómo empezar» | Pista con el primer paso, alternativas que se pueden tachar y respuesta inmediata en las prácticas |
 | «Mi internet es inestable» | Los exámenes quedan guardados en el equipo y el avance se envía cuando vuelve la conexión |
 | «No sé a qué beca postular» | Despega: preguntas cortas que muestran qué becas revisar, con fechas, requisitos y web oficial |
 | «Prefiero estudiar desde un chat» | Bot de WhatsApp con ejercicios, corrección de la respuesta y resolución paso a paso |
@@ -100,6 +101,7 @@ El intervalo del 80 % contuvo el resultado en el 78.1 % de los casos.
 |---|---|
 | **Banco de preguntas** | 13 exámenes: 10 ordinarios de la UNASAM (2017-II a 2026-II) y 3 de Beca 18 (2023 a 2025). Son 1003 preguntas: 991 originales y 12 adaptadas, porque la original admitía más de una respuesta |
 | **Simulador** | Examen completo, práctica por tema, repaso de errores y simulacro sin cuenta |
+| **Interacción** | Deslizar para cambiar de pregunta, atajos de teclado, aviso de preguntas sin responder y mapa de resultados que abre cada solución |
 | **Pronóstico, plan y mapa de temas** | Cálculo en el navegador, con pruebas automáticas |
 | **Despega** | Buscador de becas con requisitos, fechas y web oficial |
 | **Tutor con IA** | Búsqueda en el material, Amazon Bedrock y citas de la fuente |

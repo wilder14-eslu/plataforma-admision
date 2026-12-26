@@ -19,6 +19,7 @@ Abre http://localhost:3000. Sin servidor funciona en modo de prueba: basta un co
 | `components/` | Ingreso, examen, reporte, calculadora de Beca 18 |
 | `lib/` | Pronóstico, plan, banco de preguntas, repaso espaciado, asistente, guardado de datos |
 | `server/` | Tutor con IA: buscador, filtros y material. No llega al navegador |
+| `tests/` | Pruebas automáticas |
 | `migrations/` | Tablas y reglas de acceso (SQL) |
 | `public/` | Capturas, datos de exámenes y solucionarios en PDF |
 | `amplify.jsonc` | Configuración de Amplify: compilación y cuentas |
@@ -82,6 +83,16 @@ Usa la API oficial de Meta. Sin tarjeta en Meta no puede cobrar: al llegar a 100
 
 - El número y su identificador están en `lib/site.ts`. Con un número propio, pon `whatsappTest: false`.
 - Las imágenes de `public/wa/` son copias en PNG: WhatsApp no muestra WebP como foto. Si corriges una captura, vuelve a generar la copia.
+
+## Pruebas automáticas
+
+    npm test
+
+Amplify las ejecuta antes de publicar (`npm run publicar`, en `amplify.jsonc`). Si una falla, la publicación sale FAILED y la web sigue con la versión anterior. Revisan:
+
+- Puntaje, pronóstico, repaso espaciado, mapa de temas, respuestas del bot y filtros del tutor.
+- Que cada pregunta tenga clave, solución e imagen, y que cada beca tenga su web oficial.
+- Que cada tabla tenga reglas por fila y que no haya claves escritas en el código.
 
 ## Copia de seguridad
 

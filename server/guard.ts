@@ -1,4 +1,4 @@
-import { clean } from "@/lib/faq";
+import { clean } from "../lib/faq.ts";
 /** Filtros que actúan antes de la IA. No son infalibles: el modelo tiene además sus propias reglas. */
 const CRISIS = /\b(suicid\w*|matarme|quitarme la vida|no quiero (seguir |ya )?vivir( mas)?(?=$|[.,;!?]| ya\b| asi\b)|ya no quiero vivir|me quiero matar|quiero desaparecer|quiero morir\w*|me quiero morir|hacerme dano|autolesion\w*|cortarme|me (pegan?|golpean?|maltratan?|violo|violaron|acosan?|abusan?)|abusan de mi)\b/;
 const ADULT = /\b(porno\w*|sexo oral|sexo anal|masturb\w*|desnud(os|as|a|o)\b.*\b(foto|imagen|video)\w*|xvideos|onlyfans|orgasm\w*|como (fabricar|hacer|armar) (una )?(bomba|arma|pistola|explosivo)\w*|comprar (droga|cocaina|marihuana)\w*)\b/;

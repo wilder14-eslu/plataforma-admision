@@ -75,6 +75,7 @@ export const GUIDE: Record<GuideId, Text> = {
     items: [
       ["Pronóstico", "cuánto podrías sacar hoy. Aparece después de 4 simulacros de 10 preguntas o más."],
       ["Aciertos por curso", "una barra larga es buena señal. Una corta te dice qué estudiar."],
+      ["Mapa de temas", "qué temas dominas y cuáles te conviene practicar primero."],
       ["Historial", "todo lo que resolviste. Pulsa Ver reporte para revisar tus errores."],
     ],
     tip: "El pronóstico es un cálculo aproximado. No asegura el ingreso.",

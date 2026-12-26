@@ -3,7 +3,7 @@
   "env": { "production": {}, "preview": {} },
   "deploy": {
     "install": "npm ci",
-    "build": "npx @aws-amplifygen3/adapter-nextjs",
+    "build": "npm run publicar",
     "output_directory": ".amplify"
   },
   "backend": {

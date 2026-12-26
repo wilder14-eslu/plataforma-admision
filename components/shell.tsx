@@ -7,6 +7,7 @@ import { Access } from "./access";
 import { ProfileForm } from "./profile-form";
 import { Mark } from "./logo";
 import { useAgenda } from "./use-agenda";
+import { NewVersion } from "./new-version";
 import { courseText } from "@/lib/daily";
 import { hasBackend } from "@/lib/backend";
 import { SITE } from "@/lib/site";
@@ -48,6 +49,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {inside && !s.focus && <aside className="side"><Brand /><nav aria-label="Principal">{list}</nav></aside>}
       {!s.focus && <header className="top"><div className="w"><Brand /></div></header>}
       <div>
+      {!s.focus && <NewVersion />}
       {!hasBackend && !s.focus && <div className="note"><p className="w">Modo de prueba: todavía no hay servidor. Los datos se guardan solo en este navegador.</p></div>}
       {inside && s.offline && !s.focus && <div className="note"><p className="w" role="status">Sin conexión. Puedes practicar con los exámenes que ya guardaste; tus resultados se enviarán después.</p></div>}
       {inside && s.pending > 0 && !s.focus && <div className="note"><div className="w row"><span>{s.pending === 1 ? "Hay 1 simulacro" : `Hay ${s.pending} simulacros`} sin guardar en tu cuenta.</span><button onClick={() => void s.retry()}>Guardar ahora</button></div></div>}

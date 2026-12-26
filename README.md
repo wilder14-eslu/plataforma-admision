@@ -17,6 +17,7 @@ Es un producto completo hecho con una restricción fuerte: **costo de operación
 | **Datos** | 580 preguntas de 8 exámenes, con curso, tema y dificultad, y puntajes de ingreso de 12 carreras desde 2016 |
 | **Backend** | 14 tablas en PostgreSQL con reglas por fila, migraciones versionadas y webhook con firma verificada |
 | **Producto** | Web con modo sin conexión, plan de estudio, repaso espaciado y práctica por WhatsApp |
+| **Calidad** | 14 pruebas automáticas que corren antes de cada publicación. Si una falla, no se publica |
 | **Despliegue** | Publicación continua desde GitHub a AWS Amplify Gen 3, con producción y vista previa |
 
 **Tecnologías:** TypeScript, Python, Next.js, React, PostgreSQL, AWS Amplify, Amazon Bedrock, API de WhatsApp de Meta.
@@ -65,6 +66,7 @@ El recorrido de cada pregunta es:
 | La base gratuita tiene horas limitadas | Páginas estáticas y copia local del avance | Los datos de otro equipo pueden tardar en verse |
 | Hay estudiantes menores de edad | Elegí un proveedor de IA sin edad mínima en los términos que revisé, y pido permiso de un adulto | Menos modelos disponibles |
 | El bot recibe mensajes de internet | Firma HMAC, vinculación con código de un solo uso y control de mensajes repetidos | Un paso más al conectarse |
+| Un error no debe llegar a los estudiantes | Las pruebas corren dentro de la compilación de Amplify, sin otro servicio | La publicación tarda unos segundos más |
 | Internet inestable | Exámenes guardados en el equipo y envío posterior de resultados | Más espacio usado en el celular |
 
 ## Estado del proyecto
@@ -72,6 +74,8 @@ El recorrido de cada pregunta es:
 | Componente | Estado |
 |---|---|
 | Simulador, plan, progreso, biblioteca y pronóstico | Construido |
+| Mapa de temas: qué domina cada estudiante y qué le conviene practicar | Construido |
+| Despega: becas con requisitos, fechas y fuente oficial | Construido. Las fechas se revisan a mano cada semana |
 | Bot de WhatsApp | Probado con un servicio simulado. Webhook aceptado por Meta. Falta la prueba con usuarios reales |
 | Tutor con IA | Probado con un modelo simulado. Falta activar Amazon Bedrock y medir la calidad de las respuestas |
 | Revisión de soluciones por un docente | Pendiente |
@@ -88,6 +92,8 @@ El recorrido de cada pregunta es:
 | [`server/tutor.ts`](server/tutor.ts) | Armado de la consulta y validación de citas |
 | [`server/whatsapp.ts`](server/whatsapp.ts) | Lógica del bot |
 | [`lib/review.ts`](lib/review.ts) | Repaso espaciado |
+| [`lib/topics.ts`](lib/topics.ts) | Estado de cada tema y recomendación |
+| [`tests/`](tests) | Pruebas de lógica, datos y seguridad |
 | [`migrations/`](migrations) | Esquema y reglas de acceso |
 | [`docs/Cumbre_Arquitectura.ipynb`](docs/Cumbre_Arquitectura.ipynb) | Arquitectura y análisis de datos |
 

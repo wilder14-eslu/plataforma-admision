@@ -1,0 +1,61 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { Attempt, Question } from "../lib/types.ts";
+import { chance, forecast, score } from "../lib/stats.ts";
+import { dueReview } from "../lib/review.ts";
+import { nextTopics, topicMap, topicQuestions } from "../lib/topics.ts";
+import { understand } from "../lib/daily.ts";
+import { guard, scrub } from "../server/guard.ts";
+
+const DAY = 864e5, T0 = Date.parse("2026-12-01T12:00:00Z");
+const q = (id: number, tema = "Áreas", more: Partial<Question> = {}) => ({ id, numero: id, curso: "Geometría", tema, dificultad: 1, captura: { src: "", ancho: 1, alto: 1 }, lectura: null, clave: "B", claveDudosa: false, solucion: "", key: 1, options: 5, examId: "e", examName: "e", type: "UNASAM", ...more }) as Question;
+const done = (at: number, ans: [number, number | null][], mode: Attempt["mode"] = "SIMULACRO"): Attempt => ({ id: String(at), at, type: "UNASAM", mode, answers: ans.map(([n, a]) => ({ n, a, s: 60 })) });
+const bank = [1, 2, 3, 4].map((n) => q(n)), by = new Map(bank.map((x) => [x.id, x]));
+
+test("puntaje UNASAM: +4, -0.5 y 0 en blanco", () => {
+  const s = score(done(T0, [[1, 1], [2, 0], [3, null]]).answers, by, "UNASAM");
+  assert.deepEqual([s.ok, s.bad, s.blank, s.points], [1, 1, 1, 3.5]);
+});
+test("una clave dudosa no cuenta", () => {
+  assert.equal(score([{ n: 9, a: 1, s: 1 }], new Map([[9, q(9, "x", { claveDudosa: true })]]), "UNASAM").n, 0);
+});
+test("el pronóstico espera 4 simulacros y sube con mejores resultados", () => {
+  const many = Array.from({ length: 20 }, (_, i) => q(i + 1)), m = new Map(many.map((x) => [x.id, x]));
+  const run = (hits: number, n: number) => Array.from({ length: n }, (_, i) => done(T0 + i * DAY, many.map((x, j) => [x.id, j < hits ? 1 : 0])));
+  assert.equal(forecast(run(10, 3), m, "UNASAM").ready, false);
+  const low = forecast(run(6, 5), m, "UNASAM"), high = forecast(run(15, 5), m, "UNASAM");
+  assert.ok(low.ready && low.p < high.p && low.lo < low.p && low.p < low.hi);
+  assert.ok(chance(high, 150) > chance(low, 150));
+});
+test("lo fallado vuelve al día siguiente", () => {
+  const h = [done(T0, [[1, 0]])];
+  assert.deepEqual(dueReview(h, by, T0 + DAY / 2), []);
+  assert.deepEqual(dueReview(h, by, T0 + DAY), [1]);
+});
+test("mapa: estados y mínimo de preguntas", () => {
+  const st = (h: Attempt[], b = bank) => topicMap(b, h)[0].state;
+  assert.equal(st([]), "nuevo");
+  assert.equal(st([done(T0, [[1, 0], [2, 1]])]), "reforzar");
+  assert.equal(st([done(T0, [[1, 1], [2, 1]])]), "bien");
+  assert.equal(st([done(T0, [[1, 1], [2, 1], [3, 1]])]), "dominado");
+});
+test("mapa: acertar justo después de fallar no cuenta, al día siguiente sí", () => {
+  const fail = done(T0, [[1, 0]]), soon = done(T0 + 36e5, [[1, 1]]), later = done(T0 + DAY, [[1, 1]]);
+  assert.equal(topicMap(bank, [fail, soon])[0].ok, 0);
+  assert.equal(topicMap(bank, [fail, soon, later])[0].ok, 1);
+});
+test("mapa: recomienda lo frecuente que se falla y practica primero lo fallado", () => {
+  const b = [...bank, q(5, "Ángulos")];
+  assert.equal(nextTopics(topicMap(b, [done(T0, [[5, 0]])]))[0].topic, "Áreas");
+  assert.deepEqual(topicQuestions({ course: "Geometría", topic: "Áreas" }, bank, [done(T0, [[1, 1], [3, 0]])], 2), [3, 2]);
+});
+test("el bot entiende respuestas comunes", () => {
+  assert.deepEqual(understand("me salió la b", 5), { kind: "answer", a: 1 });
+  assert.equal(understand("no pude", 5).kind, "fail");
+  assert.equal(understand("una pista", 5).kind, "hint");
+});
+test("el tutor bloquea trampas y quita datos personales", () => {
+  assert.equal(guard("cómo se resuelve una regla de tres"), null);
+  assert.equal(guard("quiero suicidarme"), "crisis");
+  assert.doesNotMatch(scrub("soy ana@correo.pe, 987654321"), /ana@|987654321/);
+});

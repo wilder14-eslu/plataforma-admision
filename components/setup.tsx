@@ -26,12 +26,12 @@ export function Setup({ type, setType, bank, onStart }: { type: ExamType; setTyp
     <Chips label="Examen" items={Object.values(EXAMS).map((e) => e.name)} isOn={(x) => x === X.name} onPick={(x) => { setType(x === EXAMS.UNASAM.name ? "UNASAM" : "BECA18"); setExams([]); setCourses([]); setTopics([]); }} />
     <p className="mut sm" style={{ margin: 0 }}>{X.rule}</p>
     <div className="modes">
-      <button onClick={() => onStart("SIMULACRO", pick(real(bank.list), 10))}><b>Rápido</b>10 preguntas de todos los cursos, {Math.round((10 * X.seconds) / 60)} minutos</button>
-      <button onClick={full}><b>Examen completo</b>{X.total} preguntas de un examen real, {type === "UNASAM" ? "3 horas" : "2 horas"}</button>
-      <button disabled={!due.length && !errors.length} onClick={() => review(due.length ? due : errors)}><b>Repasar errores</b>{due.length ? `${due.length} para hoy` : errors.length ? `${errors.length} pendientes` : "Aparecen después de tu primer simulacro"}</button>
+      <button data-tour="rapido" onClick={() => onStart("SIMULACRO", pick(real(bank.list), 10))}><b>Rápido</b>10 preguntas de todos los cursos, {Math.round((10 * X.seconds) / 60)} minutos</button>
+      <button data-tour="completo" onClick={full}><b>Examen completo</b>{X.total} preguntas de un examen real, {type === "UNASAM" ? "3 horas" : "2 horas"}</button>
+      <button data-tour="errores" disabled={!due.length && !errors.length} onClick={() => review(due.length ? due : errors)}><b>Repasar errores</b>{due.length ? `${due.length} para hoy` : errors.length ? `${errors.length} pendientes` : "Aparecen después de tu primer simulacro"}</button>
     </div>
     {type === "BECA18" && <BecaCalculator level={P?.ready ? P.points(P.p) : null} />}
-    <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}><summary><h3>Elegir curso, tema y cantidad</h3></summary>
+    <details data-tour="elegir" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}><summary><h3>Elegir curso, tema y cantidad</h3></summary>
     <div className="setup">
       <div>
         <h3>{type === "UNASAM" ? "Semestre" : "Convocatoria"}</h3><Chips label="Semestre o convocatoria" items={["Todos", ...names.map(short)]} isOn={(x) => (x === "Todos" ? !exams.length : exams.some((e) => short(e) === x))} onPick={(x) => setExams(x === "Todos" ? [] : toggle(exams, names.find((e) => short(e) === x)!))} />

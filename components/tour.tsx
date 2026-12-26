@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { TOUR } from "@/lib/guide";
+import { TOUR, type Stage } from "@/lib/guide";
 import { readLocal, writeLocal } from "@/lib/store";
 
 const FLAG = "adm.verRecorrido", EVENT = "cumbre:recorrido";
@@ -13,7 +13,7 @@ export function TourButton({ children, className }: { children: React.ReactNode;
 
 /** Primera parte visible de la lista: en celular y en computadora no se muestran las mismas. */
 const all = (names: string[]) => names.flatMap((n) => [...document.querySelectorAll<HTMLElement>(`[data-tour="${n}"]`)]);
-const find = (names: string[]) => all(names).find((e) => e.getBoundingClientRect().width > 0) ?? null;
+export const find = (names: string[]) => all(names).find((e) => e.getBoundingClientRect().width > 0) ?? null;
 const sheet = () => document.querySelector<HTMLDialogElement>(".sheet-menu");
 
 type Place = { x: number; y: number; w: number; h: number; top: number; left: number; arrow: string | null };
@@ -40,16 +40,16 @@ function layout(r: DOMRect, W: number, H: number): Place {
   h = Math.max(40, vh - M - H - GAP - y); return { x, y, w, h, left, top: vh - H - M, arrow: h > 40 ? draw(ax, vh - H - M - 5, bx, y + h + 7) : null };
 }
 
-/** Recorrido por etapas. La bienvenida sale sola una vez y se puede saltar; después se abre cuando el alumno lo pide. */
-export function Tour({ user, name, fresh }: { user: string; name: string; fresh: boolean }) {
-  const key = `adm.${user}.recorrido`, box = useRef<HTMLDialogElement>(null), card = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null);
-  // [etapa, paso]; "hola" es la bienvenida.
-  const [pos, setPos] = useState<[number, number] | "hola" | null>(() => (readLocal(FLAG, false) ? [0, 0] : fresh && !readLocal(key, false) ? "hola" : null));
-  const [at, setAt] = useState<Place | null>(null), on = pos !== null, [stage, i] = Array.isArray(pos) ? pos : [-1, 0], hasSteps = useRef(true);
-  const stops = stage < 0 ? [] : TOUR[stage].stops.filter((s) => s.at[0] !== "pasos" || hasSteps.current), stop = stops[i];
+/** Muestra las indicaciones señaladas sobre la página. Se abre cuando la página ya está dibujada y omite lo que no exista en ella. */
+export function Walk({ stages, intro, done, onClose }: { stages: Stage[]; intro?: string; done: string; onClose: () => void }) {
+  const box = useRef<HTMLDialogElement>(null), card = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null);
+  const [list] = useState(() => stages.map((g) => ({ ...g, stops: g.stops.filter((s) => all(s.at).length) })).filter((g) => g.stops.length));
+  const [pos, setPos] = useState<[number, number] | null>(intro === undefined ? [0, 0] : null), [at, setAt] = useState<Place | null>(null);
+  const [stage, i] = pos ?? [0, 0], stops = list[stage]?.stops ?? [], stop = pos ? stops[i] : undefined;
 
-  useEffect(() => { const f = () => setPos([0, 0]); addEventListener(EVENT, f); return () => removeEventListener(EVENT, f); }, []);
-  useLayoutEffect(() => { if (!on) return; writeLocal(FLAG, null); writeLocal(key, true); hasSteps.current = all(["pasos"]).length > 0; if (!box.current?.open) box.current?.showModal(); }, [on, key]);
+  const close = useCallback(() => { document.documentElement.classList.remove("touring"); if (sheet()?.open) sheet()!.close(); box.current?.close(); scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); onClose(); }, [onClose]);
+  // Si cambia de apartado con el recorrido abierto, no debe quedar nada a medias.
+  useLayoutEffect(() => { if (!box.current?.open) box.current?.showModal(); return () => { document.documentElement.classList.remove("touring"); if (sheet()?.open) sheet()!.close(); }; }, []);
   const place = useCallback(() => { const e = stop && find(stop.at), c = card.current; setAt(e && c ? layout(e.getBoundingClientRect(), c.offsetWidth, c.offsetHeight) : null); }, [stop]);
   useLayoutEffect(() => {
     if (!stop) return;
@@ -65,20 +65,32 @@ export function Tour({ user, name, fresh }: { user: string; name: string; fresh:
     return () => { removeEventListener("resize", place); removeEventListener("scroll", place, { capture: true }); };
   }, [stop, place]);
 
-  if (!on) return null;
-  const close = () => { document.documentElement.classList.remove("touring"); box.current?.close(); if (sheet()?.open) sheet()!.close(); setPos(null); setAt(null); scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); };
-  const end = i === stops.length - 1, last = end && stage === TOUR.length - 1;
-  const next = () => (last ? close() : setPos(end ? [stage + 1, 0] : [stage, i + 1])), back = () => setPos(i ? [stage, i - 1] : [stage - 1, TOUR[stage - 1].stops.filter((s) => s.at[0] !== "pasos" || hasSteps.current).length - 1]);
+  const end = i === stops.length - 1, last = end && stage === list.length - 1, many = list.length > 1;
+  const next = () => (last ? close() : setPos(end ? [stage + 1, 0] : [stage, i + 1])), back = () => setPos(i ? [stage, i - 1] : [stage - 1, list[stage - 1].stops.length - 1]);
   return <dialog ref={box} className={"tour" + (stop && at ? "" : " mid")} aria-labelledby="recorrido" onCancel={(e) => { e.preventDefault(); close(); }}>
     {stop && at && <><i className="hole" style={{ left: at.x, top: at.y, width: at.w, height: at.h }} />{at.arrow && <svg className="arrow" aria-hidden="true" key={at.arrow}><path d={at.arrow} /></svg>}</>}
     <div ref={card} className="tip" style={stop && at ? { top: at.top, left: at.left } : undefined}>
-      {stop ? <><p className="mut sm">Etapa {stage + 1} de {TOUR.length}: {TOUR[stage].name.toLowerCase()}. Paso {i + 1} de {stops.length}.</p><h2 id="recorrido">{stop.title}</h2>
-        <p><b>Qué encuentras:</b> {stop.find}</p><p><b>Para qué sirve:</b> {stop.use}</p>
-        <div className="row"><button type="button" onClick={close}>{end ? "Terminar" : "Saltar"}</button><span style={{ flex: 1 }} />{(stage > 0 || i > 0) && <button type="button" onClick={back}>Atrás</button>}<button type="button" ref={go} className="go" onClick={next}>{last ? "Empezar" : end ? `Etapa ${stage + 2}` : "Siguiente"}</button></div></>
-      : <><h2 id="recorrido">Te damos la bienvenida, {name}</h2><p>Este recorrido te muestra, en {TOUR.length} etapas cortas, qué hay en cada parte y cómo te ayuda a preparar tu examen. Puedes terminarlo cuando quieras.</p>
+      {stop ? <><p className="mut sm">{many && `Etapa ${stage + 1} de ${list.length}: ${list[stage].name.toLowerCase()}. `}Paso {i + 1} de {stops.length}{many && "."}</p><h2 id="recorrido">{stop.title}</h2>
+        {"text" in stop ? <p>{stop.text}</p> : <><p><b>Qué encuentras:</b> {stop.find}</p><p><b>Para qué sirve:</b> {stop.use}</p></>}
+        <div className="row">{!(last && !many) && <button type="button" onClick={close}>{end ? "Terminar" : "Saltar"}</button>}<span style={{ flex: 1 }} />{(stage > 0 || i > 0) && <button type="button" onClick={back}>Atrás</button>}<button type="button" ref={go} className="go" onClick={next}>{last ? done : end ? `Etapa ${stage + 2}` : "Siguiente"}</button></div></>
+      : <><h2 id="recorrido">{intro}</h2><p>Este recorrido te muestra, en {list.length} etapas cortas, qué hay en cada parte y cómo te ayuda a preparar tu examen. Puedes terminarlo cuando quieras.</p>
         <div className="row"><button type="button" className="go" autoFocus onClick={() => setPos([0, 0])}>Ver el recorrido</button><button type="button" onClick={close}>Empezar sin verlo</button></div><p className="mut sm">Para verlo otra vez, búscalo en el menú.</p></>}
     </div>
   </dialog>;
+}
+
+/** Recorrido de Inicio. La bienvenida sale sola una vez y se puede saltar; después se abre cuando el alumno lo pide. */
+export function Tour({ user, name, fresh }: { user: string; name: string; fresh: boolean }) {
+  const key = `adm.${user}.recorrido`, [open, setOpen] = useState<"hola" | "pasos" | null>(null);
+  useEffect(() => {
+    if (readLocal(FLAG, false)) setOpen("pasos"); else if (fresh && !readLocal(key, false)) setOpen("hola");
+    const f = () => setOpen("pasos"); addEventListener(EVENT, f); return () => removeEventListener(EVENT, f);
+    // Solo al entrar a Inicio: terminar un simulacro no debe volver a abrirlo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(() => { if (open) { writeLocal(FLAG, null); writeLocal(key, true); } }, [open, key]);
+  const close = useCallback(() => setOpen(null), []);
+  return open && <Walk stages={TOUR} intro={open === "hola" ? `Te damos la bienvenida, ${name}` : undefined} done="Empezar" onClose={close} />;
 }
 
 export type Step = { name: string; text: string; done: boolean; action?: React.ReactNode };

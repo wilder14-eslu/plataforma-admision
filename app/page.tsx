@@ -1,5 +1,4 @@
 "use client";
-import { Guide } from "@/components/guide";
 import { FirstSteps, Tour } from "@/components/tour";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -48,7 +47,6 @@ export default function Home() {
     {left !== null && left > 0 && <p className="mut" style={{ marginTop: 8 }}>Faltan {left} días para el examen.{plan!.days.length > 0 && ` Esta semana llevas ${weekDone} de ${plan!.days.length} sesiones.`}</p>}
     {streak.weeks > 1 ? <p style={{ marginTop: 8 }}><b>Llevas {streak.weeks} semanas seguidas practicando.</b>{!streak.thisWeek && " Haz una práctica esta semana para sumar otra."}</p> : streak.weeks === 1 && !streak.thisWeek ? <p style={{ marginTop: 8 }}>Practicaste la semana pasada. Haz una práctica esta semana y serán 2 seguidas.</p> : null}
     <Tour user={s.user!.id} name={s.profile!.nombre} fresh={!s.history.length} />
-    <Guide id="inicio" closed />
     {/* Una sola acción principal: lo que conviene hacer ahora. */}
     <div className="pen" data-tour="hoy">{saved
       ? <><h2>Sigue donde te quedaste</h2><p>{Object.keys(saved.a).length} de {saved.ids.length} preguntas respondidas.</p><button className="go" onClick={() => router.push("/simulador?empezar=1")}>Continuar</button></>

@@ -40,7 +40,7 @@ export default function Assistant() {
     <h1>Asistente</h1><p className="mut" style={{ marginTop: 8, maxWidth: "62ch" }}>Responde primero con datos revisados y tus resultados. Si necesitas más, el tutor con IA busca en el material de la web y explica temas de admisión. Tienes 15 preguntas al tutor por día.</p>
     <Guide id="asistente" />
     {(U.error || B.error) && <p className="not">No se pudieron cargar las preguntas. <button onClick={() => { U.retry(); B.retry(); }}>Intentar otra vez</button></p>}
-    {!log.length && <div className="chips">{STARTERS.map((x) => <button key={x} disabled={!ready} onClick={() => send(x)}>{x}</button>)}</div>}
+    {!log.length && <div className="chips" data-tour="ejemplos">{STARTERS.map((x) => <button key={x} disabled={!ready} onClick={() => send(x)}>{x}</button>)}</div>}
     <div className="chat" role="log" aria-live="polite">{log.map((m, i) => "me" in m ? <div key={i} className="msg me">{m.me}</div> : "ai" in m ? <Tutor key={i} r={m.ai} /> : "fail" in m ? <div key={i} className="msg"><p>{m.fail}</p></div> : <div key={i} className="msg">
       {m.bot.text.map((t, j) => <p key={j}>{t}</p>)}{m.bot.source && <p className="mut sm">Fuente: {m.bot.source}. Revisado el 25/12/2026.</p>}
       {m.bot.question && <Shown q={m.bot.question} />}
@@ -51,7 +51,7 @@ export default function Assistant() {
     </div>)}
       {permit && <TutorPermit onCancel={() => setPermit(null)} onAccept={(p) => { writeLocal(key, { p, v: NOTICE }); void tutor(permit, p); }} />}
       {busy && <div className="msg" role="status">El tutor está buscando en el material...</div>}<div ref={end} className="chat-end" /></div>
-    <form className="ask" onSubmit={(e) => { e.preventDefault(); send(text); }}><label>Tu pregunta<input value={text} onChange={(e) => setText(e.target.value)} maxLength={400} autoComplete="off" /></label><button className="go" disabled={!ready || busy}>Enviar</button></form>
+    <form className="ask" data-tour="preguntar" onSubmit={(e) => { e.preventDefault(); send(text); }}><label>Tu pregunta<input value={text} onChange={(e) => setText(e.target.value)} maxLength={400} autoComplete="off" /></label><button className="go" disabled={!ready || busy}>Enviar</button></form>
   </>;
 }
 function Tutor({ r }: { r: TutorReply }) {

@@ -23,10 +23,10 @@ export function DailyForm({ type, setType, bank, onSaved }: { type: ExamType; se
   };
   return <form onSubmit={save}>
     {s.profile!.meta === "AMBOS" && <Chips label="Examen" items={Object.values(EXAMS).map((x) => x.name)} isOn={(x) => x === EXAMS[type].name} onPick={(x) => { setType(x === EXAMS.UNASAM.name ? "UNASAM" : "BECA18"); setCourses([]); setTopic(""); }} />}
-    <p className="sm" style={{ margin: 0 }}>Cursos</p>
-    <Chips label="Cursos" items={all} isOn={(x) => courses.includes(x)} onPick={(x) => { setCourses(toggle(courses, x)); setTopic(""); }} />
+    <div data-tour="cursos"><p className="sm" style={{ margin: 0 }}>Cursos</p>
+    <Chips label="Cursos" items={all} isOn={(x) => courses.includes(x)} onPick={(x) => { setCourses(toggle(courses, x)); setTopic(""); }} /></div>
     {courses.length === 1 && <label style={{ marginBottom: 14 }}>Tema<select value={topic} onChange={(e) => setTopic(e.target.value)}><option value="">Todos los temas</option>{topics.map((t) => <option key={t}>{t}</option>)}</select></label>}
-    <div className="grid2">
+    <div className="grid2" data-tour="cuando">
       <label>Día<input type="date" required min={today} value={date} onChange={(e) => setDate(e.target.value)} /></label>
       <label>Hora<input type="time" required value={time} onChange={(e) => setTime(e.target.value)} /></label>
       <label>Ejercicios<select value={n} onChange={(e) => setN(+e.target.value)}>{[1, 3, 5, 10].map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
@@ -34,6 +34,6 @@ export function DailyForm({ type, setType, bank, onSaved }: { type: ExamType; se
     </div>
     {courses.length > 0 && available < n && <p className="mut sm" style={{ marginTop: 10 }}>De ese tema hay {available === 1 ? "1 ejercicio" : `${available} ejercicios`}: el bot enviará {available === 1 ? "ese" : "esos"}.</p>}
     {msg && <p className="not" role="alert" style={{ marginTop: 12 }}>{msg}</p>}
-    <button className="go" disabled={busy} style={{ marginTop: 16 }}>Programar</button>
+    <button className="go" data-tour="programar" disabled={busy} style={{ marginTop: 16 }}>Programar</button>
   </form>;
 }

@@ -26,11 +26,11 @@ export default function Progress() {
     <Guide id="progreso" />
     <Chips label="Examen" items={Object.values(EXAMS).map((e) => e.name)} isOn={(x) => x === EXAMS[type].name} onPick={(x) => setType(x === EXAMS.UNASAM.name ? "UNASAM" : "BECA18")} />
     {!mine.length ? <p>Todavía no tienes resultados de {EXAMS[type].name}. Rinde un simulacro corto para empezar a medir tu avance.</p> : <>
-      <Compare type={type} bank={bank} history={s.history} est={null} />
-      <TopicMap bank={bank} history={mine} onPractice={practice} />
-      <h3 className="h">Aciertos acumulados por curso</h3>{groupBy(answers, bank.by, (q) => q.curso).map((x) => <Bar key={x.k} name={x.k} to={x.p} text={`${x.ok} de ${x.n}, ${pct(x.p)}`} />)}
-      <h3 className="h">Historial</h3>
-      {[...mine].sort((a, b) => b.at - a.at).map((h) => { const r = score(h.answers, bank.by, type); return <div key={h.id} className="dy"><p>{new Date(h.at).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" })}</p><p><b>{h.mode === "SIMULACRO" ? "Simulacro" : "Práctica"}</b>: {r.ok} de {r.n} aciertos, {r.points} de {r.max} puntos</p><div><button onClick={() => { setOpen(h); scrollTo(0, 0); }}>Ver reporte</button></div></div>; })}
+      <div data-tour="comparar"><Compare type={type} bank={bank} history={s.history} est={null} /></div>
+      <div data-tour="temas"><TopicMap bank={bank} history={mine} onPractice={practice} /></div>
+      <div data-tour="barras"><h3 className="h">Aciertos acumulados por curso</h3>{groupBy(answers, bank.by, (q) => q.curso).map((x) => <Bar key={x.k} name={x.k} to={x.p} text={`${x.ok} de ${x.n}, ${pct(x.p)}`} />)}</div>
+      <div data-tour="historial"><h3 className="h">Historial</h3>
+      {[...mine].sort((a, b) => b.at - a.at).map((h) => { const r = score(h.answers, bank.by, type); return <div key={h.id} className="dy"><p>{new Date(h.at).toLocaleDateString("es-PE", { day: "numeric", month: "short", year: "numeric" })}</p><p><b>{h.mode === "SIMULACRO" ? "Simulacro" : "Práctica"}</b>: {r.ok} de {r.n} aciertos, {r.points} de {r.max} puntos</p><div><button onClick={() => { setOpen(h); scrollTo(0, 0); }}>Ver reporte</button></div></div>; })}</div>
     </>}
   </>;
 }

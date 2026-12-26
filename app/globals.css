@@ -90,7 +90,7 @@ table{border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums;
 .ask-me{display:grid;gap:18px;margin-top:14px}.ask-me .grid2{align-items:end}.ask-me button{justify-self:start}.fit{border-top:1px solid var(--line);padding:14px 0}.fit p{margin:0 0 6px}
 @media(max-width:560px){.beca>summary{flex-wrap:wrap}.beca>summary>span{flex:1 1 calc(100% - 30px)}.beca .tag{margin-left:19px}.ask-me .grid2{grid-template-columns:minmax(0,1fr)}}
 /* Indicaciones */
-.guide{border:1.5px solid var(--line);border-radius:4px 20px 4px 4px;margin:16px 0 22px;max-width:760px}.guide>summary{padding:2px 18px}.guide>div{padding:0 18px 18px}.guide ul,.guide ol{margin:0 0 12px;padding-left:22px;display:grid;gap:6px}
+.how{margin:10px 0 18px}
 /* Práctica diaria */
 .ask-l{margin:0}
 .msg.wide{width:100%}.msg .cap{margin:10px 0 0}.reply{position:sticky;bottom:0;z-index:2;background:var(--bg);border-top:1.5px solid var(--line);padding:12px 0;max-width:760px;display:grid;gap:10px}.reply .row{gap:8px}.reply input{flex:1;width:auto;margin:0}.lt{width:50px;height:50px;padding:0;border-radius:50%;border-width:2.5px;font:700 20px/1 var(--head)}.chat .msg{scroll-margin-top:16px}

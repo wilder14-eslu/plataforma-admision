@@ -29,7 +29,7 @@ export default function Daily() {
     {now && <DailyChat key={now.id} task={now} bank={B.bank} onClose={() => { setOpen(null); scrollTo(0, 0); }} pin={() => setOpen(now)} />}
     <div className="home" style={{ marginTop: 28 }}>
       <section><h2 style={{ marginBottom: 14 }}>Programar</h2><DailyForm type={type} setType={setType} bank={F.bank} onSaved={(n) => setMsg(n === 1 ? "Práctica programada." : `${n} prácticas programadas.`)} /></section>
-      <section><h2>Próximas</h2><p role="status" className="okt" style={{ margin: msg ? "8px 0" : 0 }}>{msg}</p>
+      <section data-tour="proximas"><h2>Próximas</h2><p role="status" className="okt" style={{ margin: msg ? "8px 0" : 0 }}>{msg}</p>
         {!next.length && !due.length && <p style={{ marginTop: 12 }}>Todavía no hay ninguna. Empieza con una para mañana.</p>}
         <ul className="todo">{[...due.filter((t) => t.id !== now?.id), ...next].slice(0, 12).map((t) => <li key={t.id}><p><b>{courseText(t)}</b><br /><span className="mut sm">{whenText(t)}. {t.n} {t.n === 1 ? "ejercicio" : "ejercicios"}{s.profile!.meta === "AMBOS" && `, ${typeName(t.type)}`}{due.includes(t) && ", pendiente"}</span></p>
           <details className="menu"><summary>Opciones</summary><div className="row"><button onClick={() => { setOpen(t); scrollTo(0, 0); }}>Resolver ahora</button>{!due.includes(t) && <a className="btn" href={googleLink(t, url)} target="_blank" rel="noreferrer">Google Calendar</a>}<button onClick={() => remove(t)}>Quitar</button></div></details></li>)}</ul>

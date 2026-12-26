@@ -18,9 +18,9 @@ export function Despega() {
   return <>
     {first && <div className="pen" style={{ marginTop: 20 }}><h2>{first.name}: {nextDate(first, now)!.text.toLowerCase()}</h2><p>{first.pitch}</p><a className="btn go" href={`#${first.id}`} onClick={() => document.getElementById(first.id)?.setAttribute("open", "")}>Ver requisitos</a></div>}
     <Guide id="despega" />
-    <Checker now={now} />
+    <div data-tour="verificar"><Checker now={now} /></div>
     <h2 className="h">Todas las oportunidades</h2>
-    <div className="becas">{list.map((b) => <Card key={b.id} b={b} now={now} />)}</div>
+    <div className="becas" data-tour="becas">{list.map((b) => <Card key={b.id} b={b} now={now} />)}</div>
     <p className="sm mut" style={{ marginTop: 22, maxWidth: "70ch" }}>Cumbre no otorga becas ni cobra por informarte. Nunca te pediremos dinero ni contraseñas para postular. Las fechas pueden cambiar: la web oficial de cada beca siempre manda.</p>
   </>;
 }

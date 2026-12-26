@@ -1,17 +1,22 @@
 "use client";
-import { useState } from "react";
-import { GUIDE, type GuideId } from "@/lib/guide";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { PAGES, type GuideId } from "@/lib/guide";
 import { readLocal, writeLocal } from "@/lib/store";
+import { useSession } from "./session";
+import { Walk, find } from "./tour";
 
-const SEEN = "adm.guias";
-/** Indicaciones del apartado. Salen abiertas la primera vez; después quedan plegadas en una línea. */
-export function Guide({ id, closed }: { id: GuideId; closed?: boolean }) {
-  const [open, setOpen] = useState(() => !closed && !readLocal<string[]>(SEEN, []).includes(id)), g = GUIDE[id], named = Array.isArray(g.items[0]);
-  const seen = () => { const l = readLocal<string[]>(SEEN, []); if (!l.includes(id)) writeLocal(SEEN, [...l, id]); };
-  const items = g.items.map((x, i) => <li key={i}>{typeof x === "string" ? x : <><b>{x[0]}:</b> {x[1]}</>}</li>);
-  return <details className="guide" open={open} onToggle={(e) => { setOpen(e.currentTarget.open); if (!e.currentTarget.open) seen(); }}>
-    <summary><b>{g.title}</b></summary>
-    <div><p>{g.what}</p>{named ? <ul>{items}</ul> : <ol>{items}</ol>}{g.tip && <p>{g.tip}</p>}
-      <button type="button" onClick={() => { seen(); setOpen(false); }}>Entendido</button></div>
-  </details>;
+/** Indicaciones del apartado, señaladas sobre la página. Salen solas la primera vez; después queda un botón para repetirlas. */
+export function Guide({ id }: { id: GuideId }) {
+  const key = `adm.${useSession().user?.id ?? "invitado"}.guias`, [ready, setReady] = useState(false), [open, setOpen] = useState(false);
+  const stages = useMemo(() => [{ name: "", stops: PAGES[id] }], [id]), close = useCallback(() => setOpen(false), []);
+  // Algunas partes tardan en cargar: espera a que aparezcan antes de señalarlas.
+  useEffect(() => {
+    const t = setInterval(() => {
+      if (!PAGES[id].some((s) => find(s.at)) || document.querySelector("dialog[open]")) return;
+      clearInterval(t); setReady(true); const seen = readLocal<string[]>(key, []);
+      if (!seen.includes(id)) { writeLocal(key, [...seen, id]); setOpen(true); }
+    }, 250);
+    return () => clearInterval(t);
+  }, [id, key]);
+  return <>{ready && <p className="how"><button type="button" className="link" onClick={() => setOpen(true)}>¿Cómo funciona?</button></p>}{open && <Walk stages={stages} done="Entendido" onClose={close} />}</>;
 }

@@ -37,7 +37,9 @@ Un estudiante de Áncash que postula a la UNASAM encuentra exámenes pasados en 
 
 ![Despega, el buscador de becas](docs/img/pantalla_despega.png)
 
-![Recorrido guiado para quien entra por primera vez](docs/img/pantalla_recorrido.png)
+| Recorrido de bienvenida | Indicaciones dentro de cada apartado |
+|---|---|
+| ![Recorrido guiado para quien entra por primera vez](docs/img/pantalla_recorrido.png) | ![Cuadro con flecha que explica cómo armar el plan](docs/img/pantalla_guia_plan.png) |
 
 ## Arquitectura
 
@@ -108,7 +110,7 @@ El intervalo del 80 % contuvo el resultado en el 78.1 % de los casos.
 | **Banco de preguntas** | 13 exámenes: 10 ordinarios de la UNASAM (2017-II a 2026-II) y 3 de Beca 18 (2023 a 2025). Son 1003 preguntas: 991 originales y 12 adaptadas, porque la original admitía más de una respuesta |
 | **Simulador** | Examen completo, práctica por tema, repaso de errores y simulacro sin cuenta |
 | **Interacción** | Pistas, alternativas que se tachan, respuesta inmediata en las prácticas, deslizar para cambiar de pregunta, atajos de teclado, aviso de preguntas sin responder y mapa de resultados que abre cada solución |
-| **Guía de uso** | Bienvenida, recorrido con flechas en tres etapas, lista de primeros pasos e indicaciones en cada apartado |
+| **Guía de uso** | Bienvenida, recorrido en tres etapas y lista de primeros pasos. En cada apartado, cuadros con flechas explican una sola vez cómo usarlo, y se pueden repetir |
 | **Pronóstico, plan y mapa de temas** | Cálculo en el navegador, con pruebas automáticas |
 | **Despega** | Buscador de becas con requisitos, fechas y web oficial |
 | **Tutor con IA** | Búsqueda en el material, Amazon Bedrock y citas de la fuente |

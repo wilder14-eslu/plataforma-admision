@@ -34,21 +34,21 @@ function Offline() {
   const [ok, setOk] = useState<boolean | null>(null), [saved, setSaved] = useState<string[]>([]), [busy, setBusy] = useState(""), [msg, setMsg] = useState("");
   useEffect(() => { setOk(canOffline()); setSaved(EXAM_LIST.filter((e) => isSaved(e.id)).map((e) => e.id)); }, []);
   if (!ok) return null;
-  return <><h2 className="h">Practicar sin internet</h2><p className="mut">Guarda un examen con wifi y ábrelo después sin datos. Tus resultados se envían cuando vuelva la conexión.</p>
+  return <div data-tour="sininternet"><h2 className="h">Practicar sin internet</h2><p className="mut">Guarda un examen con wifi y ábrelo después sin datos. Tus resultados se envían cuando vuelva la conexión.</p>
     <div className="chips">{EXAM_LIST.map((e) => <button key={e.id} disabled={!!busy || saved.includes(e.id)} onClick={async () => {
       setBusy(e.id); setMsg("");
       try { await saveExam(e, (d, t) => setMsg(`Guardando ${e.nombre}: ${d} de ${t}`)); setSaved((x) => [...x, e.id]); setMsg(`${e.nombre} guardado en este equipo.`); } catch { setMsg("Se interrumpió la descarga. Vuelve a tocar el examen para continuar."); }
       setBusy("");
-    }}>{e.nombre} {saved.includes(e.id) ? "(guardado)" : `(${(e.pesoCapturasKB / 1000).toFixed(1)} MB)`}</button>)}</div><p role="status" className="sm">{msg}</p></>;
+    }}>{e.nombre} {saved.includes(e.id) ? "(guardado)" : `(${(e.pesoCapturasKB / 1000).toFixed(1)} MB)`}</button>)}</div><p role="status" className="sm">{msg}</p></div>;
 }
 
 function Item({ b, page, notes, ready, onOpen, onPage, onAdd, onDelete }: { b: Book; page?: number; notes: Note[]; ready: boolean; onOpen: () => void; onPage: (p: number) => Promise<void>; onAdd: (t: string, p: number | null) => Promise<void>; onDelete: (id: string) => Promise<void> }) {
   const [text, setText] = useState(""), [at, setAt] = useState(""), [msg, setMsg] = useState(""), url = `/pdf/${b.id}.pdf`;
   const run = (f: Promise<void>, ok: string) => f.then(() => setMsg(ok), () => setMsg("No se pudo guardar. Revisa tu conexión."));
   return <section className="item">
-    <div className="row"><div style={{ flex: "1 1 260px" }}><h3>{b.title}</h3><span className="mut sm">{b.detail}. {b.pages} páginas.</span></div>
+    <div className="row" data-tour="solucionario"><div style={{ flex: "1 1 260px" }}><h3>{b.title}</h3><span className="mut sm">{b.detail}. {b.pages} páginas.</span></div>
       <a className="btn go" href={page ? `${url}#page=${page}` : url} target="_blank" rel="noopener">{page ? `Seguir en la página ${page}` : "Abrir"}</a><a className="btn" href={url} download>Descargar</a></div>
-    <details onToggle={(e) => { if (e.currentTarget.open) onOpen(); }}><summary>Mis notas{ready && ` (${notes.length})`}</summary>{!ready ? <p role="status">Cargando tus notas...</p> : <>
+    <details data-tour="notas" onToggle={(e) => { if (e.currentTarget.open) onOpen(); }}><summary>Mis notas{ready && ` (${notes.length})`}</summary>{!ready ? <p role="status">Cargando tus notas...</p> : <>
       <form className="grid2" style={{ marginBottom: 12 }} onSubmit={(e) => { e.preventDefault(); void run(onAdd(text.trim(), at ? +at : null).then(() => setText("")), "Nota guardada."); }}>
         <label>Página<input type="number" min={1} max={b.pages} value={at} onChange={(e) => setAt(e.target.value)} /></label>
         <div style={{ alignSelf: "end" }}><button type="button" disabled={!(+at >= 1 && +at <= b.pages)} onClick={() => void run(onPage(+at), "Página guardada.")}>Me quedé en esta página</button></div>

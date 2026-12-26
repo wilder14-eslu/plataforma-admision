@@ -56,6 +56,7 @@ export function Solution({ q }: { q: Question }) {
       <b>{q.type === "BECA18" ? "Clave oficial" : q.claveDudosa ? "Clave dudosa" : "Clave propuesta"}: {q.clave}</b>
       <Rich text={q.solucion} />
       <p className="mut sm">{q.claveDudosa && "No cuenta para el puntaje. "}Solución sin revisar por un docente. {q.curso}: {q.tema}. Dificultad {LEVELS[q.dificultad].toLowerCase()}. {refOf(q)}.</p>
+      {q.adaptada && <p className="sm">Pregunta adaptada: la del examen admitía más de una respuesta y la cambiamos por una similar.</p>}
       {q.texto && q.captura && <Scan q={q} c={q.captura} />}
       <QuestionTools q={q} />
     </div>
@@ -65,7 +66,7 @@ export function Solution({ q }: { q: Question }) {
 /** El escaneo del examen, por si el alumno quiere comparar el texto. */
 function Scan({ q, c }: { q: Question; c: Cap }) {
   const [open, setOpen] = useState(false);
-  return <details onToggle={(e) => setOpen(e.currentTarget.open)}><summary>Ver el escaneo original</summary>{open && <Picture c={c} alt={`Escaneo de la pregunta ${q.numero}, ${q.examName}`} />}</details>;
+  return <details onToggle={(e) => setOpen(e.currentTarget.open)}><summary>{q.adaptada ? "Ver la pregunta que salió en el examen" : "Ver el escaneo original"}</summary>{open && <Picture c={c} alt={`Escaneo de la pregunta ${q.numero}, ${q.examName}`} />}</details>;
 }
 
 function QuestionTools({ q }: { q: Question }) {

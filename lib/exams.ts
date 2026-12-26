@@ -41,7 +41,7 @@ export const byReading = (a: Question, b: Question) => (a.lectura?.src ?? "").lo
 export const DRILLS = "unasam-practica";
 export const real = (list: Question[]) => list.filter((q) => q.examId !== DRILLS);
 /** De dónde sale la pregunta: "UNASAM 2026-I, pregunta 4" o "Ejercicio de práctica 4". */
-export const refOf = (q: Question) => (q.examId === DRILLS ? `Ejercicio de práctica ${q.numero}, no salió en un examen` : `${q.examName}, pregunta ${q.numero}`);
+export const refOf = (q: Question) => (q.examId === DRILLS ? `Ejercicio de práctica ${q.numero}, no salió en un examen` : `${q.examName}, pregunta ${q.numero}${q.adaptada ? " (adaptada)" : ""}`);
 
 /** Elige n preguntas con la proporción de cursos del conjunto y deja juntas las que comparten lectura. */
 export function pick(pool: Question[], n: number): number[] {

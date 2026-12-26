@@ -6,7 +6,7 @@ Los comandos de los puntos 2 y 4 necesitan **Docker Desktop abierto** y haber en
 
 ## 1. Un profesor revisa las claves
 
-- [ ] 12 preguntas con clave dudosa. Eran 27: la IA resolvió 15 y las otras admiten más de una respuesta. La lista está en la hoja "Claves por revisar", con el motivo en la columna Observación.
+- [ ] 27 preguntas que tenían clave dudosa. La IA resolvió 15 y cambió 12 por otras similares, porque la original admitía más de una respuesta. Un docente debería confirmarlas: la lista está en la hoja "Claves por revisar".
 - [ ] Una muestra de 30 preguntas cualquiera, para ver si aparece algún error.
 
 Las claves de UNASAM son propuestas, no oficiales. Mientras una siga dudosa, la web avisa y no la cuenta en el puntaje. Para corregir una: en `public/datos/<examen>.json` cambia `clave`, pon `claveDudosa` en `false` y ajusta `solucion`.

@@ -18,6 +18,8 @@ test("cada examen: cantidad, claves e imágenes", () => {
       assert.ok(q.claveDudosa || (q.clave.length === 1 && key >= 0 && key < e.opciones), at + ": clave");
       assert.ok(q.curso && q.tema && q.solucion, at + ": falta curso, tema o solución");
       assert.ok(q.texto || q.captura, at + ": sin enunciado");
+      // Una pregunta adaptada siempre lleva texto propio y conserva el escaneo de la original.
+      if (q.adaptada) assert.ok(q.texto && q.captura && !q.claveDudosa, at + ": adaptada incompleta");
       // Pregunta escrita: tantas alternativas como el examen, sin fórmulas a medio convertir ni código ejecutable.
       if (q.texto) { const all = [q.texto.e, ...q.texto.o].join(""); assert.equal(q.texto.o.length, e.opciones, at + ": alternativas"); assert.ok(q.texto.e.trim() && q.texto.o.every((o: string) => o.trim()), at + ": texto vacío"); assert.doesNotMatch(all, /\$|<script|\son\w+=/i, at + ": texto"); }
       for (const c of [q.captura, q.lectura, q.lectura?.angosta]) if (c) assert.ok(existsSync("public" + c.src.split("?")[0]), at + ": falta " + c.src);

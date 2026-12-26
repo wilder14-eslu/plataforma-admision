@@ -17,8 +17,14 @@ export const loadRunning = (user: string) => readLocal<Running | null>(runningKe
 export const newRun = (type: ExamType, mode: Mode, ids: number[], plan?: string): Running =>
   ({ id: crypto.randomUUID(), type, mode, ids, i: 0, left: ids.length * EXAMS[type].seconds, a: {}, flag: [], sec: {}, seen: [], plan });
 
+/** Quita de un examen a medias las preguntas que ya no están en el banco. */
+const known = (r: Running, bank: Bank): Running => {
+  const ids = r.ids.filter((n) => bank.by.has(n)); if (ids.length === r.ids.length) return r;
+  return { ...r, ids, i: Math.max(0, Math.min(r.i, ids.length - 1)), a: Object.fromEntries(Object.entries(r.a).filter(([n]) => bank.by.has(+n))), flag: r.flag.filter((n) => bank.by.has(n)), seen: r.seen.filter((n) => bank.by.has(n)) };
+};
+
 export function Exam({ start, bank, user, onEnd }: { start: Running; bank: Bank; user: string; onEnd: (a: Attempt, plan?: string) => void }) {
-  const [S, set] = useState(start), [ask, setAsk] = useState(false), [showText, setShowText] = useState(true);
+  const [S, set] = useState(() => known(start, bank)), [ask, setAsk] = useState(false), [showText, setShowText] = useState(true);
   const { setFocus } = useSession();
   const ref = useRef(S), ended = useRef(false), top = useRef<HTMLDivElement>(null);
   useEffect(() => { ref.current = S; });

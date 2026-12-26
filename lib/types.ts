@@ -10,6 +10,8 @@ export type Question = {
   /** Pregunta escrita: enunciado y alternativas en HTML propio, con las fórmulas de LaTeX ya convertidas. */
   texto?: { e: string; o: string[] };
   clave: string; claveDudosa: boolean; solucion: string;
+  /** La pregunta del examen admitía más de una respuesta y se cambió por otra similar. `captura` guarda el escaneo de la original. */
+  adaptada?: boolean;
   // Campos que agrega la web al cargar el archivo del examen.
   key: number; options: number; examId: string; examName: string; type: ExamType;
 };

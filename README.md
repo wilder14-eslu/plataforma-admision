@@ -98,7 +98,7 @@ El intervalo del 80 % contuvo el resultado en el 78.1 % de los casos.
 
 | Componente | Qué incluye |
 |---|---|
-| **Banco de preguntas** | 13 exámenes: 10 ordinarios de la UNASAM (2017-II a 2026-II) y 3 de Beca 18 (2023 a 2025) |
+| **Banco de preguntas** | 13 exámenes: 10 ordinarios de la UNASAM (2017-II a 2026-II) y 3 de Beca 18 (2023 a 2025). Son 1003 preguntas: 991 originales y 12 adaptadas, porque la original admitía más de una respuesta |
 | **Simulador** | Examen completo, práctica por tema, repaso de errores y simulacro sin cuenta |
 | **Pronóstico, plan y mapa de temas** | Cálculo en el navegador, con pruebas automáticas |
 | **Despega** | Buscador de becas con requisitos, fechas y web oficial |

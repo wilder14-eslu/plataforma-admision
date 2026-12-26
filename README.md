@@ -1,40 +1,70 @@
-# Cumbre: preparación gratuita para la admisión universitaria en Áncash
+# Cumbre: preparación gratuita para estudiantes de Áncash
 
-**Aplicación en línea:** [plataforma-admision.amplify.app](https://plataforma-admision.amplify.app/)
+**[Abrir la aplicación](https://plataforma-admision.amplify.app/)** | [Ver becas, sin crear cuenta](https://plataforma-admision.amplify.app/despega) | [Autor](#autor)
 
-Cumbre ayuda a estudiantes de Áncash (Perú) a prepararse para el examen de admisión de la Universidad Nacional Santiago Antúnez de Mayolo (UNASAM) y para Beca 18. Combina un simulador con preguntas reales, un pronóstico bayesiano del puntaje, un tutor con recuperación de documentos (RAG) y un bot de WhatsApp.
-
-Es un producto completo hecho con una restricción fuerte: **costo de operación S/ 0**.
+Cumbre es una plataforma web para prepararse para el examen de admisión de la UNASAM (Área A, Ingenierías) y para Beca 18. La diseñé, la construí y la publiqué con una condición: **que funcione sin pagar servicios**.
 
 ![Pantalla de inicio de Cumbre](docs/img/pantalla_inicio.png)
 
-## Resumen técnico
+## El problema
 
-| Área | Qué construí |
+Un estudiante de Áncash que postula a la UNASAM encuentra exámenes pasados en PDF, pero necesita algo más:
+
+- Saber si le alcanza para la carrera que quiere.
+- Entender qué tema estudiar primero.
+- Practicar aunque su internet falle.
+- Enterarse a tiempo de las becas a las que puede postular.
+
+## La solución
+
+| Necesidad del estudiante | Qué construí |
 |---|---|
-| **Modelado** | Pronóstico con regresión lineal bayesiana sobre el logit de aciertos, con intervalo de predicción |
-| **IA generativa** | Tutor RAG: búsqueda BM25 sobre 1110 fragmentos, filtros de entrada, citas y topes de gasto |
-| **Datos** | 580 preguntas de 8 exámenes, con curso, tema y dificultad, y puntajes de ingreso de 12 carreras desde 2016 |
-| **Backend** | 14 tablas en PostgreSQL con reglas por fila, migraciones versionadas y webhook con firma verificada |
-| **Producto** | Web con modo sin conexión, plan de estudio, repaso espaciado y práctica por WhatsApp |
-| **Calidad** | 14 pruebas automáticas que corren antes de cada publicación. Si una falla, no se publica |
-| **Despliegue** | Publicación continua desde GitHub a AWS Amplify Gen 3, con producción y vista previa |
+| «¿Me alcanza para mi carrera?» | Pronóstico del puntaje con un rango probable, comparado con los puntajes de ingreso de 12 carreras desde 2016 |
+| «¿Qué estudio hoy?» | Mapa de 164 temas que señala dónde conviene practicar, plan según su horario y repaso de errores |
+| «Quiero practicar con preguntas reales» | Simulador con 580 preguntas de 8 exámenes, con solución paso a paso |
+| «Mi internet es inestable» | Los exámenes quedan guardados en el equipo y el avance se envía cuando vuelve la conexión |
+| «No sé a qué beca postular» | Despega: preguntas cortas que muestran qué becas revisar, con fechas, requisitos y web oficial |
+| «Prefiero estudiar desde un chat» | Bot de WhatsApp que envía ejercicios y corrige la respuesta (en prueba) |
 
-**Tecnologías:** TypeScript, Python, Next.js, React, PostgreSQL, AWS Amplify, Amazon Bedrock, API de WhatsApp de Meta.
+| Mapa de temas | Despega: becas |
+|---|---|
+| ![Mapa de temas con recomendaciones](docs/img/pantalla_mapa_temas.png) | ![Buscador de becas](docs/img/pantalla_despega.png) |
 
 ## Arquitectura
 
-![Diagrama de arquitectura](docs/img/arquitectura.png)
+![Arquitectura de Cumbre](docs/img/arquitectura_cumbre.png)
 
-Las páginas son estáticas y el navegador guarda el avance directamente en la base de datos. Solo el tutor y el bot ejecutan código en el servidor. La línea punteada es una conexión programada que todavía no está activa.
+Casi todo se calcula en el navegador y las páginas son estáticas. Solo el tutor y el bot ejecutan código en el servidor. Así la web responde rápido y cuida el plan gratuito. El avance de cada parte está en [Estado actual](#estado-actual).
+
+| Capa | Tecnologías |
+|---|---|
+| **Web** | Next.js, React, TypeScript, modo sin conexión con service worker |
+| **Datos** | PostgreSQL 17, 14 tablas con reglas por fila, 5 migraciones versionadas |
+| **IA y modelado** | Regresión bayesiana, RAG con BM25, Amazon Bedrock |
+| **Integraciones** | API de WhatsApp de Meta, calendario, Better Auth |
+| **Publicación** | GitHub y AWS Amplify Gen 3, con 14 pruebas automáticas antes de publicar |
+
+## Decisiones de producto
+
+| Situación | Decisión | Qué se sacrifica |
+|---|---|---|
+| Sin presupuesto y con horas de base de datos limitadas | Calcular en el navegador y guardar una copia local | Los cambios hechos en otro equipo pueden tardar en verse |
+| Pocos simulacros por estudiante | Regresión bayesiana, porque ARIMA y los árboles necesitan más historial | Rangos amplios al inicio |
+| Material pequeño y con términos precisos | Buscar con BM25, sin pagar una base vectorial | Reconoce peor las preguntas escritas con otras palabras |
+| Hay usuarios menores de edad | Pedir permiso de un adulto y filtrar las preguntas antes de la IA | Un paso más antes de usarla |
+| Las fechas de becas cambian | Ocultarlas si pasan 30 días sin revisar | Requiere revisión semanal |
+
+## Problemas reales que resolví
+
+**La publicación fallaba en AWS.** Leí el registro y encontré que una versión del adaptador unía todas las rutas en una sola, demasiado larga. Fijé la versión anterior y la publicación volvió a funcionar.
+
+**Los usuarios veían una versión antigua.** El navegador guardaba las páginas. Cambié la regla de caché y agregué un aviso cuando hay una versión nueva.
+
+**El bot no respondía y no mostraba ningún error.** Agregué un registro del motivo, sin guardar mensajes ni números. Mostró que la firma no coincidía por una clave mal guardada. Al corregirla, el bot empezó a recibir mensajes y a conectar cuentas.
 
 ## Pronóstico del puntaje
 
-**Problema:** estimar cuánto obtendría un estudiante en el examen real cuando solo ha rendido unos pocos simulacros de distinto tamaño.
-
-**Decisión:** ARIMA y los modelos de árboles necesitan más historial del que tiene cada estudiante. Usé una regresión bayesiana que da más peso a los simulacros largos y limita la tendencia cuando hay pocos datos.
-
-**Evaluación con 20 000 estudiantes simulados** (`python docs/evaluar_pronostico.py`):
+Lo evalué con 20 000 estudiantes simulados (`python docs/evaluar_pronostico.py`):
 
 | Método | Error absoluto medio |
 |---|---|
@@ -44,71 +74,62 @@ Las páginas son estáticas y el navegador guarda el avance directamente en la b
 
 El intervalo del 80 % contuvo el resultado en el 78.1 % de los casos.
 
-**Límite de esta evaluación:** los datos son simulados y siguen supuestos parecidos a los del modelo, así que el resultado es optimista. Falta comparar con puntajes de estudiantes reales.
+**Límite:** los datos son simulados y siguen supuestos parecidos a los del modelo, así que el resultado es optimista. Falta compararlo con puntajes reales.
 
 ## Tutor con IA
 
-El recorrido de cada pregunta es:
+1. **Filtra** señales de crisis, contenido para adultos y pedidos de trampa.
+2. **Quita** los correos, celulares y DNI que reconoce.
+3. **Busca** entre 1110 fragmentos de temarios, reglamentos y bases.
+4. **Responde** con esos fragmentos y cita la fuente. Sin una cita válida, no se presenta como verificada.
+5. **Limita** el uso a 15 preguntas diarias por estudiante y 2500 al mes en total.
 
-1. **Filtrar:** detecta señales de crisis, contenido para adultos y pedidos de trampa. Una señal de crisis recibe ayuda directa y no llega al modelo.
-2. **Proteger:** quita los correos, celulares y DNI que reconoce.
-3. **Recuperar:** busca los fragmentos más cercanos con BM25, en memoria y sin base vectorial.
-4. **Generar:** Amazon Nova 2 Lite responde con esos fragmentos y cita la fuente.
-5. **Validar:** si la respuesta no cita una fuente válida, no se presenta como verificada.
-6. **Limitar:** 15 preguntas diarias por estudiante, 2500 al mes en total y fecha de apagado automático.
-
-**Por qué BM25 y no embeddings:** el material es pequeño y usa términos precisos, como nombres de temas y artículos del reglamento. BM25 evita el costo de generar vectores y mantener otra base de datos. Para evaluar un cambio a búsqueda híbrida falta un conjunto de preguntas etiquetadas.
-
-## Decisiones de ingeniería
-
-| Situación | Decisión | Qué se sacrifica |
-|---|---|---|
-| La base gratuita tiene horas limitadas | Páginas estáticas y copia local del avance | Los datos de otro equipo pueden tardar en verse |
-| Hay estudiantes menores de edad | Elegí un proveedor de IA sin edad mínima en los términos que revisé, y pido permiso de un adulto | Menos modelos disponibles |
-| El bot recibe mensajes de internet | Firma HMAC, vinculación con código de un solo uso y control de mensajes repetidos | Un paso más al conectarse |
-| Un error no debe llegar a los estudiantes | Las pruebas corren dentro de la compilación de Amplify, sin otro servicio | La publicación tarda unos segundos más |
-| Internet inestable | Exámenes guardados en el equipo y envío posterior de resultados | Más espacio usado en el celular |
-
-## Estado del proyecto
+## Estado actual
 
 | Componente | Estado |
 |---|---|
-| Simulador, plan, progreso, biblioteca y pronóstico | Construido |
-| Mapa de temas: qué domina cada estudiante y qué le conviene practicar | Construido |
-| Despega: becas con requisitos, fechas y fuente oficial | Construido. Las fechas se revisan a mano cada semana |
-| Bot de WhatsApp | Probado con un servicio simulado. Webhook aceptado por Meta. Falta la prueba con usuarios reales |
-| Tutor con IA | Probado con un modelo simulado. Falta activar Amazon Bedrock y medir la calidad de las respuestas |
-| Revisión de soluciones por un docente | Pendiente |
+| Web, simulador, pronóstico, plan, mapa de temas y becas | En línea |
+| Bot de WhatsApp | Recibe mensajes reales y conecta cuentas. Falta resolver el envío de respuestas |
+| Tutor con IA | Construido y probado con un modelo simulado. Falta que AWS habilite Bedrock en la cuenta |
+| Soluciones de la UNASAM | Propuestas. Falta la revisión de un docente |
+| Uso con estudiantes | Todavía no empieza el piloto |
 
-**Siguiente etapa:** piloto con estudiantes de Áncash, evaluación del tutor con preguntas etiquetadas y calibración del pronóstico con resultados reales.
+**Siguiente paso:** un piloto con estudiantes de Áncash para medir si vuelven a practicar, si mejoran entre simulacros y qué tan cerca queda el pronóstico de su puntaje real.
+
+## Lo que aprendí
+
+- A empezar por la necesidad del estudiante y elegir después la tecnología.
+- A diseñar con límites reales de costo, conexión y privacidad.
+- A comparar un modelo contra opciones simples y a explicar sus límites.
+- A encontrar fallas en producción con registros y pruebas, no por intuición.
 
 ## Dónde mirar el código
 
 | Archivo | Contenido |
 |---|---|
 | [`lib/stats.ts`](lib/stats.ts) | Modelo de pronóstico |
-| [`server/search.ts`](server/search.ts) | Índice y búsqueda BM25 |
-| [`server/guard.ts`](server/guard.ts) | Filtros de seguridad |
-| [`server/tutor.ts`](server/tutor.ts) | Armado de la consulta y validación de citas |
-| [`server/whatsapp.ts`](server/whatsapp.ts) | Lógica del bot |
-| [`lib/review.ts`](lib/review.ts) | Repaso espaciado |
 | [`lib/topics.ts`](lib/topics.ts) | Estado de cada tema y recomendación |
+| [`lib/becas.ts`](lib/becas.ts) | Reglas y fechas de las becas |
+| [`server/search.ts`](server/search.ts), [`server/tutor.ts`](server/tutor.ts) | Búsqueda BM25, armado de la consulta y validación de citas |
+| [`server/guard.ts`](server/guard.ts) | Filtros de seguridad |
+| [`server/whatsapp.ts`](server/whatsapp.ts) | Lógica del bot |
+| [`migrations/`](migrations) | Tablas y reglas de acceso |
 | [`tests/`](tests) | Pruebas de lógica, datos y seguridad |
-| [`migrations/`](migrations) | Esquema y reglas de acceso |
-| [`docs/Cumbre_Arquitectura.ipynb`](docs/Cumbre_Arquitectura.ipynb) | Arquitectura y análisis de datos |
+| [`docs/Cumbre_Arquitectura.ipynb`](docs/Cumbre_Arquitectura.ipynb) | Análisis de datos y detalle técnico |
 
 ## Ejecutarlo
 
 ```bash
 npm install
 npm run dev
+npm test
 ```
 
 Abre `http://localhost:3000`. Sin servidor funciona en modo de prueba y guarda los datos en el navegador. La configuración completa está en [LEEME.md](LEEME.md).
 
 ## Autor
 
-**Wilder Espinoza Luna**, estudiante del último año de Estadística en la Universidad Nacional Mayor de San Marcos. Me interesan los roles de ML Engineer y AI Engineer.
+**Wilder Espinoza Luna**. Estudio el último año de Estadística en la Universidad Nacional Mayor de San Marcos. Me interesan los roles de ML Engineer y AI Engineer en los que pueda convertir datos y modelos en productos útiles.
 
 [GitHub](https://github.com/wilder14-eslu) | [LinkedIn](https://www.linkedin.com/in/wilder-eslu)
 

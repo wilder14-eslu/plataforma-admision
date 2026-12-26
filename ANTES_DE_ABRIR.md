@@ -84,13 +84,18 @@ Consultas: registropdp@minjus.gob.pe. No soy abogado: si tienes dudas, consúlta
 
 ## 6. Decidir en febrero qué hacer con AWS
 
-El plan gratuito termina el **19/03/2027**, o antes si se acaban los créditos. Ese día AWS cierra la cuenta y la web deja de abrir. Guarda los datos 90 días y luego los borra.
+Son dos planes distintos:
+
+- **Amplify Basic** (la web, la base y las cuentas): cuesta 0 y no tiene fecha de fin. Si pasas el límite del mes, se pausa hasta el mes siguiente; no cobra. Precios: https://aws.amazon.com/amplify/pricing/
+- **La cuenta de AWS**: su plan gratuito termina el **19/03/2027**, o antes si se acaban los créditos. Ese día AWS cierra la cuenta y la web deja de abrir. Guarda los datos 90 días y luego los borra.
 
 | Opción | Qué pasa | Costo |
 |---|---|---|
-| Pasar al plan de pago | Todo sigue igual y los créditos que sobren se conservan hasta cumplir 12 meses de la cuenta | Puede cobrar cuando se acaben los créditos |
-| Mudar la web a un servicio gratuito | Hay que mover la base y pedir a los alumnos que se registren otra vez | Ninguno, pero toma varios días |
+| Pasar la cuenta al plan de pago y quedarse en Amplify Basic (recomendada) | Todo sigue igual | 0 por Amplify. Los demás servicios sí cobran: el tutor con IA (Bedrock) debe quedar apagado |
+| Mudar la web a otro servicio gratuito | Hay que mover la base y los alumnos se registran otra vez | Ninguno, pero toma varios días |
 | Dejar la web sin cuentas | Los simulacros siguen y el avance queda solo en cada celular | Ninguno |
+
+Antes de cambiar de plan: confirma en la consola que Amplify dice "Basic", desconecta Bedrock (`aws amplifygen3 integration disconnect --name tutor --app plataforma-admision --env production` y un despliegue nuevo) y crea una alerta de presupuesto de US$ 1 en Billing.
 
 - [ ] 1 de febrero: mira cuántos créditos quedan en Billing.
 - [ ] 15 de febrero: decide. El examen se calcula para fines de febrero, así que no hagas una mudanza esa semana.

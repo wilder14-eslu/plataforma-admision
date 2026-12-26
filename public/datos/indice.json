@@ -6,7 +6,7 @@
   "opciones": 4,
   "preguntas": 80,
   "dudosas": 6,
-  "pesoCapturasKB": 1767
+  "pesoCapturasKB": 1723
  },
  {
   "id": "unasam-2026-i",
@@ -15,7 +15,7 @@
   "opciones": 4,
   "preguntas": 80,
   "dudosas": 6,
-  "pesoCapturasKB": 1645
+  "pesoCapturasKB": 1577
  },
  {
   "id": "unasam-2025-ii",
@@ -24,7 +24,7 @@
   "opciones": 5,
   "preguntas": 80,
   "dudosas": 4,
-  "pesoCapturasKB": 3110
+  "pesoCapturasKB": 3004
  },
  {
   "id": "unasam-2025-i",
@@ -33,7 +33,7 @@
   "opciones": 4,
   "preguntas": 80,
   "dudosas": 1,
-  "pesoCapturasKB": 2078
+  "pesoCapturasKB": 1972
  },
  {
   "id": "unasam-2024-ii",
@@ -42,7 +42,7 @@
   "opciones": 4,
   "preguntas": 80,
   "dudosas": 7,
-  "pesoCapturasKB": 2357
+  "pesoCapturasKB": 2298
  },
  {
   "id": "unasam-2019-ii",
@@ -51,7 +51,43 @@
   "opciones": 5,
   "preguntas": 85,
   "dudosas": 4,
-  "pesoCapturasKB": 1411
+  "pesoCapturasKB": 1413
+ },
+ {
+  "id": "unasam-2019-i",
+  "nombre": "UNASAM 2019-I",
+  "tipo": "UNASAM",
+  "opciones": 5,
+  "preguntas": 84,
+  "dudosas": 2,
+  "pesoCapturasKB": 1665
+ },
+ {
+  "id": "unasam-2018-ii",
+  "nombre": "UNASAM 2018-II",
+  "tipo": "UNASAM",
+  "opciones": 5,
+  "preguntas": 85,
+  "dudosas": 0,
+  "pesoCapturasKB": 1652
+ },
+ {
+  "id": "unasam-2018-i",
+  "nombre": "UNASAM 2018-I",
+  "tipo": "UNASAM",
+  "opciones": 5,
+  "preguntas": 85,
+  "dudosas": 3,
+  "pesoCapturasKB": 1833
+ },
+ {
+  "id": "unasam-2017-ii",
+  "nombre": "UNASAM 2017-II",
+  "tipo": "UNASAM",
+  "opciones": 5,
+  "preguntas": 84,
+  "dudosas": 1,
+  "pesoCapturasKB": 1275
  },
  {
   "id": "beca18-2025",

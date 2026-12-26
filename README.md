@@ -21,7 +21,7 @@ Un estudiante de Áncash que postula a la UNASAM encuentra exámenes pasados en 
 |---|---|
 | «¿Me alcanza para mi carrera?» | Pronóstico del puntaje con un rango probable, comparado con los puntajes de ingreso de 12 carreras desde 2016 |
 | «¿Qué estudio hoy?» | Mapa de 176 temas que señala dónde conviene practicar, plan según su horario y repaso de errores |
-| «Quiero practicar con preguntas reales» | Simulador con 665 preguntas de 9 exámenes, con solución paso a paso |
+| «Quiero practicar con preguntas reales» | Simulador con 1003 preguntas de 13 exámenes, con solución paso a paso |
 | «Mi internet es inestable» | Los exámenes quedan guardados en el equipo y el avance se envía cuando vuelve la conexión |
 | «No sé a qué beca postular» | Despega: preguntas cortas que muestran qué becas revisar, con fechas, requisitos y web oficial |
 | «Prefiero estudiar desde un chat» | Bot de WhatsApp que envía ejercicios y corrige la respuesta (en prueba) |

@@ -15,7 +15,7 @@ test("cada examen: cantidad, claves e imágenes", () => {
       assert.ok(!seen.has(q.id), at + ": id repetido"); seen.add(q.id);
       assert.ok(q.claveDudosa || (q.clave.length === 1 && key >= 0 && key < e.opciones), at + ": clave");
       assert.ok(q.curso && q.tema && q.solucion, at + ": falta curso, tema o solución");
-      for (const c of [q.captura, q.lectura]) if (c) assert.ok(existsSync("public" + c.src), at + ": falta " + c.src);
+      for (const c of [q.captura, q.lectura]) if (c) assert.ok(existsSync("public" + c.src.split("?")[0]), at + ": falta " + c.src);
     }
   }
 });

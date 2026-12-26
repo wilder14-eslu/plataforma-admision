@@ -2,6 +2,27 @@
 export type GuideId = "inicio" | "practicar" | "diario" | "plan" | "progreso" | "puntajes" | "biblioteca" | "asistente" | "cuenta" | "whatsapp" | "despega";
 type Text = { title: string; what: string; /** Con nombre: qué es cada cosa. Sin nombre: pasos en orden. */ items: (string | [name: string, text: string])[]; tip?: string };
 
+/** Recorrido de la app, por etapas. `at`: parte de la página que señala la flecha; usa la primera que esté visible. */
+export type Stop = { at: string[]; title: string; find: string; use: string };
+export const TOUR: { name: string; stops: Stop[] }[] = [
+  { name: "Lo esencial", stops: [
+    { at: ["hoy"], title: "Tu siguiente paso", find: "La actividad que más te conviene ahora: el diagnóstico, la sesión de tu plan o el repaso de tus errores.", use: "Empezar a estudiar de inmediato, sin perder tiempo decidiendo por dónde." },
+    { at: ["pasos"], title: "Tus primeros pasos", find: "Cuatro tareas en orden: medir tu nivel, armar tu plan, corregir tus errores y practicar a diario.", use: "Formar una rutina de preparación. Cada tarea se marca sola cuando la cumples." },
+    { at: ["meta"], title: "Tu meta", find: "Una cartilla con un círculo por cada pregunta del examen. Los amarillos son los aciertos que exige tu meta.", use: "Saber cuántas preguntas necesitas acertar, y no solo qué puntaje buscas." },
+  ] },
+  { name: "Para estudiar", stops: [
+    { at: ["/simulador"], title: "Practicar", find: "Preguntas de exámenes anteriores, por curso y tema, y simulacros con el tiempo del examen real.", use: "Entrenar lo que se evalúa. En una práctica ves la solución al momento; en un simulacro, al terminar." },
+    { at: ["/diario"], title: "Diario", find: "Ejercicios programados para el curso, el día y la hora que elijas.", use: "Mantener el hábito de estudio. Resuelves en tu cuaderno, respondes con la letra y revisas el procedimiento." },
+    { at: ["/plan"], title: "Plan", find: "Un horario semanal que da más sesiones a los cursos con más peso y a los que más te cuestan.", use: "Repartir bien tu tiempo hasta la fecha del examen." },
+    { at: ["/progreso"], title: "Progreso", find: "Tus aciertos por curso, el mapa de temas y un pronóstico de puntaje, que aparece después de cuatro simulacros.", use: "Decidir qué repasar a partir de tus resultados." },
+  ] },
+  { name: "Para apoyarte", stops: [
+    { at: ["/biblioteca"], title: "Biblioteca", find: "Solucionarios con el procedimiento de cada pregunta y exámenes que puedes guardar para usar sin internet.", use: "Entender cómo se resuelve cada ejercicio y anotar lo que quieras recordar." },
+    { at: ["/despega"], title: "Despega", find: "Becas de estudio con sus requisitos, sus fechas y el enlace a su web oficial.", use: "Preparar tu postulación con tiempo y no perder una convocatoria." },
+    { at: ["/asistente"], title: "Asistente", find: "Respuestas sobre el examen, los temas y tus propios resultados.", use: "Aclarar dudas mientras estudias. Puede equivocarse: confirma las fechas en la web oficial." },
+  ] },
+];
+
 export const GUIDE: Record<GuideId, Text> = {
   inicio: {
     title: "Qué hay en cada apartado", what: "Aquí ves qué te conviene hacer hoy. Lo importante sale siempre en el recuadro amarillo.",

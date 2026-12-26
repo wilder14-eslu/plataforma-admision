@@ -21,6 +21,7 @@ Un estudiante de Áncash que postula a la UNASAM encuentra exámenes pasados en 
 
 | Necesidad del estudiante | Qué construí |
 |---|---|
+| «Es mi primera vez aquí» | Recorrido en tres etapas con flechas: qué hay en cada apartado y para qué sirve, más una lista de primeros pasos que se marca sola |
 | «¿Me alcanza para mi carrera?» | Pronóstico del puntaje con un rango probable, comparado con los puntajes de ingreso de 12 carreras desde 2016 |
 | «¿Qué estudio hoy?» | Mapa de 180 temas que señala dónde conviene practicar, plan según su horario y repaso de errores |
 | «Quiero practicar con preguntas reales» | Simulador con 1003 preguntas de 13 exámenes y 144 ejercicios propios, con solución paso a paso |
@@ -35,6 +36,8 @@ Un estudiante de Áncash que postula a la UNASAM encuentra exámenes pasados en 
 | ![Pregunta de Física con figura, respuesta y solución](docs/img/pantalla_pregunta.png) | ![Mapa de temas con recomendaciones](docs/img/pantalla_mapa_temas.png) |
 
 ![Despega, el buscador de becas](docs/img/pantalla_despega.png)
+
+![Recorrido guiado para quien entra por primera vez](docs/img/pantalla_recorrido.png)
 
 ## Arquitectura
 
@@ -60,6 +63,7 @@ Casi todo se calcula en el navegador y las páginas son estáticas. Solo el tuto
 | Material pequeño y con términos precisos | Buscar con BM25, sin pagar una base vectorial | Reconoce peor las preguntas escritas con otras palabras |
 | Hay usuarios menores de edad | Pedir permiso de un adulto y filtrar las preguntas antes de la IA | Un paso más antes de usarla |
 | Las fechas de becas cambian | Ocultarlas si pasan 30 días sin revisar | Requiere revisión semanal |
+| Quien entra por primera vez no conoce la app | Recorrido por etapas de 3 o 4 pasos que se puede saltar, porque [los tutoriales largos no mejoran el uso](https://www.nngroup.com/articles/mobile-app-onboarding/), y una lista de tareas para aprender usando la app | Quien lo salta descubre algunas funciones más tarde |
 
 ## Problemas reales que resolví
 
@@ -70,6 +74,8 @@ Casi todo se calcula en el navegador y las páginas son estáticas. Solo el tuto
 **El bot no respondía y no mostraba ningún error.** Agregué un registro del motivo, sin guardar mensajes ni números. Mostró que la firma no coincidía por una clave mal guardada. Al corregirla, el bot empezó a recibir mensajes y a conectar cuentas.
 
 **Las preguntas eran imágenes escaneadas.** En el celular se leían mal y no se podían buscar. Pasé las 1003 a texto, redibujé las figuras y comparé el resultado con los escaneos, con lectura automática y revisión visual.
+
+**Había 27 preguntas con clave dudosa y no contaban para el puntaje.** Las revisé con apoyo de IA, contrastando el enunciado original. En 15 había una respuesta mejor sustentada. Las otras 12 admitían más de una, así que las reemplacé por preguntas similares. La web avisa cuáles son y permite ver la original.
 
 **Unos ejercicios nuevos no se habrían guardado.** Al agregarlos encontré que sus números superaban el máximo que acepta la base. Cambié el rango antes de publicar y agregué una prueba que lo vigila.
 
@@ -101,7 +107,8 @@ El intervalo del 80 % contuvo el resultado en el 78.1 % de los casos.
 |---|---|
 | **Banco de preguntas** | 13 exámenes: 10 ordinarios de la UNASAM (2017-II a 2026-II) y 3 de Beca 18 (2023 a 2025). Son 1003 preguntas: 991 originales y 12 adaptadas, porque la original admitía más de una respuesta |
 | **Simulador** | Examen completo, práctica por tema, repaso de errores y simulacro sin cuenta |
-| **Interacción** | Deslizar para cambiar de pregunta, atajos de teclado, aviso de preguntas sin responder y mapa de resultados que abre cada solución |
+| **Interacción** | Pistas, alternativas que se tachan, respuesta inmediata en las prácticas, deslizar para cambiar de pregunta, atajos de teclado, aviso de preguntas sin responder y mapa de resultados que abre cada solución |
+| **Guía de uso** | Bienvenida, recorrido con flechas en tres etapas, lista de primeros pasos e indicaciones en cada apartado |
 | **Pronóstico, plan y mapa de temas** | Cálculo en el navegador, con pruebas automáticas |
 | **Despega** | Buscador de becas con requisitos, fechas y web oficial |
 | **Tutor con IA** | Búsqueda en el material, Amazon Bedrock y citas de la fuente |
@@ -128,6 +135,7 @@ El intervalo del 80 % contuvo el resultado en el 78.1 % de los casos.
 | [`server/search.ts`](server/search.ts), [`server/tutor.ts`](server/tutor.ts) | Búsqueda BM25, armado de la consulta y validación de citas |
 | [`server/guard.ts`](server/guard.ts) | Filtros de seguridad |
 | [`server/whatsapp.ts`](server/whatsapp.ts) | Lógica del bot |
+| [`components/exam.tsx`](components/exam.tsx), [`components/tour.tsx`](components/tour.tsx) | Examen interactivo y recorrido guiado |
 | [`migrations/`](migrations) | Tablas y reglas de acceso |
 | [`tests/`](tests) | Pruebas de lógica, datos y seguridad |
 | [`docs/Cumbre_Arquitectura.ipynb`](docs/Cumbre_Arquitectura.ipynb) | Análisis de datos y detalle técnico |

@@ -8,6 +8,7 @@ import { ProfileForm } from "./profile-form";
 import { Mark } from "./logo";
 import { useAgenda } from "./use-agenda";
 import { NewVersion } from "./new-version";
+import { TourButton } from "./tour";
 import { courseText } from "@/lib/daily";
 import { hasBackend } from "@/lib/backend";
 import { SITE } from "@/lib/site";
@@ -34,7 +35,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(), s = useSession(), { due } = useAgenda(), inside = s.status === "in" && s.profile, free = OPEN.includes(path);
   useEffect(() => { if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js").catch(() => {}); }, []);
   // prefetch apagado: cada enlace precargado es una solicitud del millón mensual.
-  const link = (h: string, t: string, icon?: React.ReactNode) => <Link key={h} href={h} prefetch={false} aria-current={path === h ? "page" : undefined}>{icon && <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" {...I}>{icon}</svg>}{t}</Link>;
+  const link = (h: string, t: string, icon?: React.ReactNode) => <Link key={h} href={h} prefetch={false} data-tour={h} aria-current={path === h ? "page" : undefined}>{icon && <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" {...I}>{icon}</svg>}{t}</Link>;
   const menu = useRef<HTMLDialogElement>(null), list = ALL.map(([h, t, i]) => link(h, t, i));
   let body = children;
   if (!free) {
@@ -46,7 +47,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className={inside && !s.focus ? "app" : ""}>
       <a className="skip" href="#contenido">Ir al contenido</a>
-      {inside && !s.focus && <aside className="side"><Brand /><nav aria-label="Principal">{list}</nav></aside>}
+      {inside && !s.focus && <aside className="side"><Brand /><nav aria-label="Principal">{list}</nav><TourButton>Ver el recorrido</TourButton></aside>}
       {!s.focus && <header className="top"><div className="w"><Brand /></div></header>}
       <div>
       {!s.focus && <NewVersion />}
@@ -59,8 +60,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </div>
       {inside && !s.focus && <nav className="dock" aria-label="Accesos rápidos">{ALL.filter(([h]) => DOCK.includes(h)).map(([h, t, i]) => link(h, t, i))}
         <button type="button" aria-haspopup="dialog" className={DOCK.includes(path) ? "" : "cur"} onClick={() => menu.current?.showModal()}><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" {...I}><path d="M4 7h16M4 12h16M4 17h16" /></svg>Menú</button></nav>}
-      {inside && !s.focus && <dialog ref={menu} className="sheet-menu" aria-label="Menú" onClick={(e) => { if (e.target === e.currentTarget || (e.target as HTMLElement).closest("a")) menu.current?.close(); }}>
-        <div><div className="row"><h2 style={{ marginRight: "auto" }}>Menú</h2><button type="button" onClick={() => menu.current?.close()}>Cerrar</button></div><nav aria-label="Todos los apartados">{list}</nav></div></dialog>}
+      {inside && !s.focus && <dialog ref={menu} className="sheet-menu" aria-label="Menú" onClick={(e) => { if (e.target === e.currentTarget || (e.target as HTMLElement).closest("a,.again")) menu.current?.close(); }}>
+        <div><div className="row"><h2 style={{ marginRight: "auto" }}>Menú</h2><button type="button" onClick={() => menu.current?.close()}>Cerrar</button></div><nav aria-label="Todos los apartados">{list}</nav><TourButton className="again">Ver el recorrido</TourButton></div></dialog>}
     </div>
   );
 }

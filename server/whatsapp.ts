@@ -9,7 +9,9 @@ import { SITE } from "@/lib/site";
 import { byId, listOf } from "./bank";
 import { SAY, guard } from "./guard";
 
-const env = () => ({ token: process.env.WA_TOKEN ?? "", secret: process.env.WA_APP_SECRET ?? "", verify: process.env.WA_VERIFY_TOKEN ?? "", phone: process.env.WA_PHONE_ID ?? SITE.whatsappId, url: process.env.AMPLIFY_BACKEND_URL ?? "" });
+/** Al guardar una clave desde la terminal puede colarse un espacio o un salto de línea: aquí se quitan. */
+const key = (v?: string) => (v ?? "").trim();
+const env = () => ({ token: key(process.env.WA_TOKEN), secret: key(process.env.WA_APP_SECRET), verify: key(process.env.WA_VERIFY_TOKEN), phone: process.env.WA_PHONE_ID ?? SITE.whatsappId, url: process.env.AMPLIFY_BACKEND_URL ?? "" });
 export const waOn = () => { const e = env(); return Boolean(e.token && e.secret && e.verify && e.url); };
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 export const checkVerify = (t: string) => Boolean(env().verify) && same(t, env().verify);

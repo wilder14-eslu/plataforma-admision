@@ -27,7 +27,7 @@ Un estudiante de Áncash que postula a la UNASAM encuentra exámenes pasados en 
 | «En el celular no leo los escaneos» | Preguntas convertidas a texto, con fórmulas en LaTeX, tablas y figuras redibujadas |
 | «Mi internet es inestable» | Los exámenes quedan guardados en el equipo y el avance se envía cuando vuelve la conexión |
 | «No sé a qué beca postular» | Despega: preguntas cortas que muestran qué becas revisar, con fechas, requisitos y web oficial |
-| «Prefiero estudiar desde un chat» | Bot de WhatsApp conectado a la API de Meta: recibe mensajes y vincula la cuenta. La práctica por chat está construida y probada en simulación |
+| «Prefiero estudiar desde un chat» | Bot de WhatsApp con ejercicios, corrección de la respuesta y resolución paso a paso |
 
 | Una pregunta con su solución | Mapa de temas |
 |---|---|
@@ -103,7 +103,7 @@ El intervalo del 80 % contuvo el resultado en el 78.1 % de los casos.
 | **Pronóstico, plan y mapa de temas** | Cálculo en el navegador, con pruebas automáticas |
 | **Despega** | Buscador de becas con requisitos, fechas y web oficial |
 | **Tutor con IA** | Búsqueda en el material, Amazon Bedrock y citas de la fuente |
-| **Bot de WhatsApp** | Recibe mensajes reales y vincula cuentas, con el número de prueba de Meta |
+| **Bot de WhatsApp** | Vinculación con código, práctica guiada y corrección automática, sobre la API de Meta |
 | **Uso sin conexión** | Exámenes guardados en el equipo y envío del avance al volver la señal |
 | **Calidad** | 17 pruebas que se ejecutan antes de cada publicación |
 
@@ -142,7 +142,7 @@ Abre `http://localhost:3000`. Sin servidor funciona en modo de prueba y guarda l
 
 ## Fuentes de los exámenes
 
-- **UNASAM:** [portal de admisión](https://admision.unasam.edu.pe/)
+- **UNASAM:** [exámenes de procesos anteriores](https://admision.unasam.edu.pe/examenes2), en el portal de admisión
 - **Beca 18, PRONABEC:** exámenes de las convocatorias [2023](https://www.pronabec.gob.pe/wp-content/uploads/2026/10/examen-1-beca-18-convocatoria-2023.pdf), [2024](https://www.pronabec.gob.pe/wp-content/uploads/2026/10/examen-2-beca-18-convocatoria-2024.pdf) y [2025](https://www.pronabec.gob.pe/wp-content/uploads/2026/10/examen-3-beca-18-convocatoria-2025.pdf)
 
 ## Autor

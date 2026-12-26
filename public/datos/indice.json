@@ -5,7 +5,7 @@
   "tipo": "UNASAM",
   "opciones": 4,
   "preguntas": 80,
-  "dudosas": 5,
+  "dudosas": 4,
   "pesoCapturasKB": 154
  },
  {
@@ -14,7 +14,7 @@
   "tipo": "UNASAM",
   "opciones": 4,
   "preguntas": 80,
-  "dudosas": 4,
+  "dudosas": 1,
   "pesoCapturasKB": 164
  },
  {
@@ -23,7 +23,7 @@
   "tipo": "UNASAM",
   "opciones": 5,
   "preguntas": 80,
-  "dudosas": 4,
+  "dudosas": 3,
   "pesoCapturasKB": 232
  },
  {
@@ -32,7 +32,7 @@
   "tipo": "UNASAM",
   "opciones": 4,
   "preguntas": 80,
-  "dudosas": 1,
+  "dudosas": 0,
   "pesoCapturasKB": 193
  },
  {
@@ -41,7 +41,7 @@
   "tipo": "UNASAM",
   "opciones": 4,
   "preguntas": 80,
-  "dudosas": 5,
+  "dudosas": 2,
   "pesoCapturasKB": 198
  },
  {
@@ -50,7 +50,7 @@
   "tipo": "UNASAM",
   "opciones": 5,
   "preguntas": 85,
-  "dudosas": 2,
+  "dudosas": 1,
   "pesoCapturasKB": 140
  },
  {
@@ -59,7 +59,7 @@
   "tipo": "UNASAM",
   "opciones": 5,
   "preguntas": 84,
-  "dudosas": 2,
+  "dudosas": 0,
   "pesoCapturasKB": 256
  },
  {
@@ -77,7 +77,7 @@
   "tipo": "UNASAM",
   "opciones": 5,
   "preguntas": 85,
-  "dudosas": 3,
+  "dudosas": 0,
   "pesoCapturasKB": 267
  },
  {

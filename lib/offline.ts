@@ -5,7 +5,7 @@ const KATEX = ["katex.min.css", ...["Main-Regular", "Main-Bold", "Main-Italic", 
 /** Guarda en el equipo los datos y todas las capturas de un examen. */
 export async function saveExam(e: ExamInfo, onStep: (done: number, total: number) => void) {
   const url = `/datos/${e.id}.json`, r = await fetch(url), d = (await r.clone().json()) as { preguntas: Question[] };
-  await (await caches.open("cumbre-datos-3")).put(url, r);
+  await (await caches.open("cumbre-datos-4")).put(url, r);
   const urls = [...new Set([...(d.preguntas.some((q) => q.texto) ? KATEX : []), ...d.preguntas.flatMap((q) => [...(q.texto ? [] : [q.captura.src]), ...(q.lectura && !q.lectura.texto ? [q.lectura.src] : [])])])], c = await caches.open("cumbre-capturas-2");
   let done = 0;
   for (let i = 0; i < urls.length; i += 6) {

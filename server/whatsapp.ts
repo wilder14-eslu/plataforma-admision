@@ -49,7 +49,7 @@ type Student = { id: string; name: string; to: string; origin: string; state: St
 const MAX_DAY = 60, lima = () => new Date(new Date().toLocaleString("en-US", { timeZone: "America/Lima" })), today = () => lima().toDateString();
 
 const HINT: Button = ["pista", "Una pista"], FAIL: Button = ["no lo logre", "No lo logré"], NEXT: Button = ["siguiente", "Siguiente"], GO: Button = ["empezar", "Empezar"];
-const pic = (q: Question, origin: string) => `${origin}/wa/${q.examId}/${String(q.numero).padStart(2, "0")}.png?v=3`;
+const pic = (q: Question, origin: string) => `${origin}/wa/${q.examId}/${String(q.numero).padStart(2, "0")}.png?v=4`;
 function exercise(u: Student, intro = ""): Out {
   const { run, task } = u.state as Required<State>, q = byId.get(run.ids[run.i])!;
   return { image: pic(q, u.origin), buttons: [...(hintOf(q) && !run.hints.includes(run.i) ? [HINT] : []), FAIL], text: `${intro}*Ejercicio ${run.i + 1} de ${run.ids.length}*. ${q.tema}.\n${q.examName}, pregunta ${q.numero}.\n\nResuélvelo en tu cuaderno y responde con la letra (${[...LETTERS].slice(0, q.options).join(", ")}).${task.courses.length > 1 ? ` Curso: ${q.curso}.` : ""}` };

@@ -56,6 +56,7 @@ export default function Home() {
         {due.length > 0 && <li><p><b>Repasar errores</b><br /><span className="mut sm">{due.length} para hoy</span></p><button onClick={() => go(newRun(type, "PRACTICA", due.slice(0, 20)))}>Repasar</button></li>}
         <li><p><b>Practicar un tema</b><br /><span className="mut sm">{bank.list.length} preguntas por curso y dificultad</span></p><Link className="btn" href="/simulador" prefetch={false}>Elegir</Link></li>
         <li><p><b>Programar práctica diaria</b><br /><span className="mut sm">Tú eliges curso, día y hora</span></p><Link className="btn" href="/diario" prefetch={false}>Programar</Link></li>
+        <li><p><b>Buscar una beca</b><br /><span className="mut sm">Requisitos y fechas de becas para estudiar en el Perú</span></p><Link className="btn" href="/despega" prefetch={false}>Ver becas</Link></li>
         {hasBackend && SITE.whatsapp && <li><p><b>Practicar por WhatsApp</b><br /><span className="mut sm">Resuelve tu práctica en un chat con el bot</span></p><Link className="btn" href="/whatsapp" prefetch={false}>Usar el bot</Link></li>}
         <li><p><b>{plan ? "Ver mi plan" : "Crear mi plan"}</b><br /><span className="mut sm">Según tus días y tus errores</span></p><Link className="btn" href="/plan" prefetch={false}>Abrir</Link></li>
         <li><p><b>Preguntar al asistente</b><br /><span className="mut sm">Puntajes, fechas y soluciones</span></p><Link className="btn" href="/asistente" prefetch={false}>Preguntar</Link></li>

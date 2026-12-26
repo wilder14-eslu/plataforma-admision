@@ -21,7 +21,7 @@ const security = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
-const PAGES = ["/", "/simulador", "/diario", "/whatsapp", "/plan", "/progreso", "/puntajes", "/biblioteca", "/asistente", "/cuenta", "/privacidad", "/restablecer"];
+const PAGES = ["/", "/simulador", "/diario", "/whatsapp", "/despega", "/plan", "/progreso", "/puntajes", "/biblioteca", "/asistente", "/cuenta", "/privacidad", "/restablecer"];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

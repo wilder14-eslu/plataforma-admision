@@ -97,3 +97,13 @@ Saca una copia semanal de la base y guárdala fuera de OneDrive compartido. Borr
 1. Capturas en `public/capturas/<examen>/` y datos en `public/datos/<examen>.json`, con la forma de los actuales.
 2. Una entrada en `public/datos/indice.json`.
 3. El PDF en `public/pdf/` y una línea en `lib/library.ts`.
+
+## Despega: becas
+
+Los datos están en `lib/becas.ts`. **Revísalos cada semana** en la web oficial de cada beca:
+
+- Si nada cambió, actualiza solo `checked` con la fecha del día.
+- Si cambió algo, corrige `opens`, `closes`, `dates` y los requisitos (`who` y `fit`).
+- Pasados 30 días sin revisar, la web oculta las fechas y pide confirmarlas en la página oficial.
+
+La página es pública (`OPEN` en `components/shell.tsx`) y las respuestas de "¿A qué puedo postular?" no se guardan.

@@ -17,6 +17,7 @@ const ALL: [href: string, name: string, icon: React.ReactNode][] = [
   ["/simulador", "Practicar", <g key="p"><circle cx="7" cy="7" r="3.2" /><circle cx="17" cy="7" r="3.2" fill="currentColor" /><circle cx="7" cy="17" r="3.2" fill="currentColor" /><circle cx="17" cy="17" r="3.2" /></g>],
   ["/diario", "Diario", <g key="d"><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></g>],
   ["/whatsapp", "Bot de WhatsApp", <path key="w" d="M4 5h16v11H10l-5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" />],
+  ["/despega", "Despega: becas", <path key="b18" d="M21 3 3 10.5l6.5 3L13 20zM21 3 9.5 13.5" />],
   ["/plan", "Plan", <path key="l" d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />],
   ["/progreso", "Progreso", <path key="g" d="m3 18 6-8 4 4 8-10M3 21h18" />],
   ["/biblioteca", "Biblioteca", <path key="b" d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z" />],
@@ -25,7 +26,8 @@ const ALL: [href: string, name: string, icon: React.ReactNode][] = [
 ];
 /** En el celular, las cuatro más usadas quedan al alcance del pulgar. El resto está en Menú. */
 const DOCK = ["/", "/simulador", "/diario", "/progreso"];
-const OPEN = ["/restablecer", "/privacidad"];
+/** Se ven sin cuenta. Despega es abierto para que cualquiera pueda compartir una beca. */
+const OPEN = ["/restablecer", "/privacidad", "/despega"];
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname(), s = useSession(), { due } = useAgenda(), inside = s.status === "in" && s.profile, free = OPEN.includes(path);

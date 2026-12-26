@@ -1,5 +1,5 @@
 /** Indicaciones de cada apartado. Frases cortas y sin palabras técnicas: las lee alguien que entra por primera vez. */
-export type GuideId = "inicio" | "practicar" | "diario" | "plan" | "progreso" | "puntajes" | "biblioteca" | "asistente" | "cuenta" | "whatsapp";
+export type GuideId = "inicio" | "practicar" | "diario" | "plan" | "progreso" | "puntajes" | "biblioteca" | "asistente" | "cuenta" | "whatsapp" | "despega";
 type Text = { title: string; what: string; /** Con nombre: qué es cada cosa. Sin nombre: pasos en orden. */ items: (string | [name: string, text: string])[]; tip?: string };
 
 export const GUIDE: Record<GuideId, Text> = {
@@ -9,6 +9,7 @@ export const GUIDE: Record<GuideId, Text> = {
       ["Practicar", "resuelve preguntas de exámenes que ya se tomaron."],
       ["Diario", "programa ejercicios por curso, día y hora."],
       ["Bot de WhatsApp", "resuelve esos ejercicios en un chat, desde tu celular."],
+      ["Despega", "encuentra becas, sus requisitos y sus fechas."],
       ["Plan", "organiza tu semana de estudio según tus días libres."],
       ["Progreso", "mira en qué cursos vas bien y en cuáles te falta."],
       ["Biblioteca", "abre los solucionarios y guarda exámenes para practicar sin internet."],
@@ -48,6 +49,16 @@ export const GUIDE: Record<GuideId, Text> = {
       "Si te trabas, escribe pista o no lo logré. Para continuar, escribe siguiente.",
     ],
     tip: "Escribe menú para ver estas indicaciones en el chat, o salir para desconectarte y borrar tu número.",
+  },
+  despega: {
+    title: "Cómo usar Despega", what: "Aquí encuentras becas para el colegio, el instituto y la universidad.",
+    items: [
+      "Responde ¿A qué puedo postular? para ver qué te conviene revisar.",
+      "Abre una beca y mira si cumples los requisitos.",
+      "Agrega la fecha a tu calendario para que no se te pase.",
+      "Postula solo en la web oficial de la beca.",
+    ],
+    tip: "Las notas de 3.°, 4.° y 5.° cuentan para varias becas. Empieza a mirarlas desde ahora.",
   },
   plan: {
     title: "Cómo usar tu plan", what: "Aquí armas tu horario de la semana. La web reparte los cursos por ti.",

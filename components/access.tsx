@@ -44,6 +44,7 @@ export function Access() {
       <div>
         <h1>Entrena con preguntas que ya salieron en el examen</h1>
         <DemoQuestion />
+        <p style={{ marginTop: 22 }}>¿Buscas cómo pagar tus estudios? <Link href="/despega" prefetch={false}>Mira las becas abiertas</Link>, sin crear cuenta.</p>
       </div>
       <div className="card">
         {sent ? <div role="status">

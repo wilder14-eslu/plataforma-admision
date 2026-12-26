@@ -1,6 +1,6 @@
 // Permite abrir la web y practicar sin internet, y evita descargar dos veces lo mismo.
 const SHELL = "cumbre-paginas-3", STATIC = "cumbre-fijos-1", IMAGES = "cumbre-capturas-1", DATA = "cumbre-datos-1", KEEP = [SHELL, STATIC, IMAGES, DATA];
-const PAGES = ["/", "/simulador", "/plan", "/progreso", "/biblioteca", "/puntajes", "/diario"];
+const PAGES = ["/", "/simulador", "/plan", "/progreso", "/biblioteca", "/puntajes", "/diario", "/despega"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PAGES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

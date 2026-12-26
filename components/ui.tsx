@@ -1,11 +1,24 @@
 "use client";
 import { useState } from "react";
 import type { Capture as Cap, Question } from "@/lib/types";
-import { LEVELS } from "@/lib/exams";
+import { LETTERS, LEVELS } from "@/lib/exams";
 import { useSession } from "./session";
 
 export function Chips<T extends string | number>({ label, items, isOn, onPick }: { label: string; items: readonly T[]; isOn: (x: T) => boolean; onPick: (x: T) => void }) {
   return <div className="chips" role="group" aria-label={label}>{items.map((x) => <button type="button" key={x} aria-pressed={isOn(x)} onClick={() => onPick(x)}>{x}</button>)}</div>;
+}
+
+/** Texto de una pregunta. El HTML sale de los archivos del proyecto, nunca de un usuario. */
+export function Html({ html, as: Tag = "div", className }: { html: string; as?: "div" | "span"; className?: string }) {
+  return <>{html.includes("katex") && <link rel="stylesheet" href="/katex/katex.min.css" precedence="default" />}<Tag className={className} dangerouslySetInnerHTML={{ __html: html }} /></>;
+}
+export function Reading({ q, eager }: { q: Question; eager?: boolean }) {
+  const c = q.lectura!; return c.texto ? <Html className="qt read" html={c.texto} /> : <Picture key={c.src} c={c} eager={eager} alt={`Texto de lectura, ${q.examName}`} />;
+}
+/** Enunciado de la pregunta: escrito si ya se transcribió; si no, la captura. Con `options` lista también las alternativas. */
+export function Statement({ q, eager, options }: { q: Question; eager?: boolean; options?: boolean }) {
+  if (!q.texto) return <Picture key={q.id} c={q.captura} eager={eager} alt={`Pregunta ${q.numero}, ${q.examName}: ${q.tema}`} />;
+  return <div className="qt"><Html html={q.texto.e} />{options && <ol className="alts">{q.texto.o.map((o, i) => <li key={i}><b>{LETTERS[i]}</b><Html as="span" html={o} /></li>)}</ol>}</div>;
 }
 
 /** Captura original de la pregunta. Al tocarla se amplía. */
@@ -40,9 +53,16 @@ export function Solution({ q }: { q: Question }) {
       <b>{q.type === "BECA18" ? "Clave oficial" : q.claveDudosa ? "Clave dudosa" : "Clave propuesta"}: {q.clave}</b>
       <Rich text={q.solucion} />
       <p className="mut sm">{q.claveDudosa && "No cuenta para el puntaje. "}Solución sin revisar por un docente. {q.curso}: {q.tema}. Dificultad {LEVELS[q.dificultad].toLowerCase()}. Pregunta {q.numero}, {q.examName}.</p>
+      {q.texto && <Scan q={q} />}
       <QuestionTools q={q} />
     </div>
   );
+}
+
+/** El escaneo del examen, por si el alumno quiere comparar el texto. */
+function Scan({ q }: { q: Question }) {
+  const [open, setOpen] = useState(false);
+  return <details onToggle={(e) => setOpen(e.currentTarget.open)}><summary>Ver el escaneo original</summary>{open && <Picture c={q.captura} alt={`Escaneo de la pregunta ${q.numero}, ${q.examName}`} />}</details>;
 }
 
 function QuestionTools({ q }: { q: Question }) {

@@ -4,7 +4,7 @@ import type { Attempt, ExamType, Mode } from "@/lib/types";
 import type { Bank } from "@/lib/bank";
 import { EXAMS, LETTERS, clock } from "@/lib/exams";
 import { readLocal, writeLocal } from "@/lib/store";
-import { Picture, Solution } from "./ui";
+import { Html, Reading, Solution, Statement } from "./ui";
 import { useSession } from "./session";
 
 /** Examen en curso. Se guarda en el navegador para no perderlo si se cierra la página. */
@@ -65,10 +65,10 @@ export function Exam({ start, bank, user, onEnd }: { start: Running; bank: Bank;
       <div className="bar"><span>Pregunta {S.i + 1} de {S.ids.length}</span>{S.mode === "SIMULACRO" && <b role="timer" className={S.left < 300 ? "not" : ""}>{clock(S.left)}</b>}<button onClick={() => setAsk(true)}>Terminar</button><progress max={S.ids.length} value={answered} aria-label={`${answered} de ${S.ids.length} respondidas`} /></div>
       {ask && <div className="pen" role="alert" style={{ marginTop: 14 }}><p>{blank ? `Te faltan ${blank} sin responder. ${X.no ? "El error resta 0.5: marca si puedes descartar alguna opción." : "El error no resta: conviene marcar todas."} ¿Terminar?` : "¿Terminar y ver tu reporte?"}</p><button autoFocus onClick={finish}>Sí, terminar</button><button onClick={() => setAsk(false)}>Seguir</button></div>}
       <details><summary>Ver todas las preguntas ({answered} respondidas{S.flag.length > 0 && `, ${S.flag.length} por revisar`})</summary><div className="map">{S.ids.map((n, i) => { const f = S.flag.includes(n); return <button key={n} aria-label={`Pregunta ${i + 1}${n in S.a ? ", respondida" : ""}${f ? ", marcada" : ""}`} aria-current={i === S.i || undefined} className={(i === S.i ? "cur " : "") + (f ? "f " : "") + (S.seen.includes(n) ? (S.a[n] === bank.by.get(n)!.key ? "ok" : "no") : n in S.a ? "on" : "")} onClick={() => move(i)}>{i + 1}</button>; })}</div></details>
-      {q.lectura && <details open={showText} onToggle={(e) => setShowText(e.currentTarget.open)}><summary><b>Texto o gráfico de esta pregunta</b></summary><Picture key={q.lectura.src} c={q.lectura} eager alt={`Texto de lectura, ${q.examName}`} /></details>}
-      <Picture key={id} c={q.captura} eager alt={`Pregunta ${q.numero}, ${q.examName}: ${q.tema}`} />
-      {nextQ && <link rel="prefetch" as="image" href={nextQ.captura.src} />}
-      <div className="ops" style={{ "--k": q.options } as React.CSSProperties}>{[...LETTERS].slice(0, q.options).map((l, o) => <button key={l} className={"op " + (seen ? (o === q.key ? "ok" : o === S.a[id] ? "no" : "") : "")} aria-label={"Alternativa " + l} aria-pressed={S.a[id] === o} disabled={seen} onClick={() => mark(o)}>{l}</button>)}</div>
+      {q.lectura && <details open={showText} onToggle={(e) => setShowText(e.currentTarget.open)}><summary><b>Texto o gráfico de esta pregunta</b></summary><Reading q={q} eager /></details>}
+      <Statement key={id} q={q} eager />
+      {nextQ && !nextQ.texto && <link rel="prefetch" as="image" href={nextQ.captura.src} />}
+      <div className={q.texto ? "ops txt" : "ops"} style={{ "--k": q.options } as React.CSSProperties}>{[...LETTERS].slice(0, q.options).map((l, o) => <button key={l} className={"op " + (seen ? (o === q.key ? "ok" : o === S.a[id] ? "no" : "") : "")} aria-label={q.texto ? undefined : "Alternativa " + l} aria-pressed={S.a[id] === o} disabled={seen} onClick={() => mark(o)}>{q.texto ? <><b>{l}</b><Html as="span" html={q.texto.o[o]} /></> : l}</button>)}</div>
       {seen && <Solution q={q} />}
       <div className="acts"><button disabled={!S.i} onClick={() => move(S.i - 1)}>Anterior</button><button className="go" onClick={() => (last ? setAsk(true) : move(S.i + 1))}>{last ? "Terminar" : "Siguiente"}</button><button aria-pressed={S.flag.includes(id)} onClick={() => set((s) => ({ ...s, flag: s.flag.includes(id) ? s.flag.filter((x) => x !== id) : [...s.flag, id] }))}>{S.flag.includes(id) ? "No revisar" : "Revisar luego"}</button></div>
     </div>

@@ -7,7 +7,7 @@ import { LETTERS } from "@/lib/exams";
 import { courseText, dailyKey, hintOf, taskQuestions, understand, type DailyRun } from "@/lib/daily";
 import { readLocal, writeLocal } from "@/lib/store";
 import { useSession } from "./session";
-import { Picture, Rich, Solution } from "./ui";
+import { Reading, Rich, Solution, Statement } from "./ui";
 
 /** Conversación de una práctica: envía el ejercicio, espera la respuesta y recién entonces muestra la resolución. */
 export function DailyChat({ task, bank, onClose, pin }: { task: Task; bank: Bank; onClose: () => void; pin: () => void }) {
@@ -59,8 +59,8 @@ function Turn({ q, n, total, a, hint, sameText, tail, next }: { q: Question; n: 
   const ok = a?.a === q.key;
   return <>
     <div className="msg wide" ref={a || hint ? undefined : tail}><p><b>Ejercicio {n} de {total}</b> <span className="mut sm">{q.tema}. {q.examName}, pregunta {q.numero}.</span></p>
-      {q.lectura && !sameText && <Picture c={q.lectura} alt={`Texto de lectura, ${q.examName}`} />}{q.lectura && sameText && <p className="mut sm">Usa el mismo texto del ejercicio anterior.</p>}
-      <Picture c={q.captura} alt={`Pregunta ${q.numero}, ${q.examName}: ${q.tema}`} /></div>
+      {q.lectura && !sameText && <Reading q={q} />}{q.lectura && sameText && <p className="mut sm">Usa el mismo texto del ejercicio anterior.</p>}
+      <Statement q={q} options /></div>
     {hint && <><div className="msg me" ref={a ? undefined : tail}>Una pista</div><div className="msg"><Rich text={hintOf(q)!} /><p>Sigue desde ahí.</p></div></>}
     {a && <><div className="msg me">{a.a === null ? "No lo logré" : `Me salió la ${LETTERS[a.a]}`}</div>
       <div className="msg wide" ref={tail}><p>{ok ? <><b className="okt">¡Correcto!</b> Compara tu procedimiento con este:</> : a.a === null ? "No pasa nada, para eso practicamos. Se resuelve así:" : <><b className="not">No es la {LETTERS[a.a]}.</b> Busca en qué paso se separa tu procedimiento:</>}</p><Solution q={q} /></div></>}

@@ -4,7 +4,7 @@ import type { Answer, Attempt, Question } from "@/lib/types";
 import type { Bank } from "@/lib/bank";
 import { EXAMS, LETTERS, LEVELS, clock, pct, pick } from "@/lib/exams";
 import { groupBy, score, wilson, type Group } from "@/lib/stats";
-import { Bar, Chips, Picture, Solution } from "./ui";
+import { Bar, Chips, Reading, Solution, Statement } from "./ui";
 import { Compare } from "./compare";
 
 const topicOf = (q: Question) => (q.curso === "Comprensión lectora" ? "Lectura: " + q.tema.toLowerCase() : q.tema);
@@ -46,6 +46,6 @@ export function Report({ h, bank, history, onPractice, guest }: { guest?: boolea
 function Solved({ x, i, q }: { x: Answer; i: number; q: Question }) {
   const [open, setOpen] = useState(false), ok = x.a === q.key;
   return <details className="a" onToggle={(e) => setOpen(e.currentTarget.open)}><summary><span className={ok ? "okt" : "not"}>{ok ? "Bien" : x.a === null ? "En blanco" : "Mal"}</span><span>{i + 1}. {q.tema}</span></summary>
-    {open && <>{q.lectura && <Picture c={q.lectura} alt={`Texto de lectura, ${q.examName}`} />}<Picture c={q.captura} alt={`Pregunta ${q.numero}, ${q.examName}`} /><p>{x.a === null ? "No respondiste" : `Marcaste ${LETTERS[x.a]}`}.</p><Solution q={q} /></>}
+    {open && <>{q.lectura && <Reading q={q} />}<Statement q={q} options /><p>{x.a === null ? "No respondiste" : `Marcaste ${LETTERS[x.a]}`}.</p><Solution q={q} /></>}
   </details>;
 }

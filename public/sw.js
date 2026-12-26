@@ -1,5 +1,5 @@
 // Permite abrir la web y practicar sin internet, y evita descargar dos veces lo mismo.
-const SHELL = "cumbre-paginas-6", STATIC = "cumbre-fijos-1", IMAGES = "cumbre-capturas-2", DATA = "cumbre-datos-2", KEEP = [SHELL, STATIC, IMAGES, DATA];
+const SHELL = "cumbre-paginas-7", STATIC = "cumbre-fijos-1", IMAGES = "cumbre-capturas-2", DATA = "cumbre-datos-3", KEEP = [SHELL, STATIC, IMAGES, DATA];
 const PAGES = ["/", "/probar", "/simulador", "/plan", "/progreso", "/biblioteca", "/puntajes", "/diario", "/despega"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(PAGES.map((p) => new Request(p, { cache: "reload" })))).then(() => self.skipWaiting())); });
@@ -29,6 +29,6 @@ self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url); if (e.request.method !== "GET" || u.origin !== location.origin) return;
   if (e.request.mode === "navigate") { if (!u.pathname.includes(".")) e.respondWith(page(e.request, u.pathname)); return; }
   if (u.pathname.startsWith("/_next/static/")) e.respondWith(cacheFirst(STATIC, e.request));
-  else if (u.pathname.startsWith("/capturas/")) e.respondWith(cacheFirst(IMAGES, e.request));
+  else if (u.pathname.startsWith("/capturas/") || u.pathname.startsWith("/katex/")) e.respondWith(cacheFirst(IMAGES, e.request));
   else if (u.pathname.startsWith("/datos/")) e.respondWith(dayFresh(DATA, e.request));
 });

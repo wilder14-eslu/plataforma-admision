@@ -1,10 +1,13 @@
 export type ExamType = "UNASAM" | "BECA18";
 export type Mode = "SIMULACRO" | "PRACTICA";
-export type Capture = { src: string; ancho: number; alto: number };
+/** `texto` reemplaza a la imagen cuando la lectura ya está escrita. */
+export type Capture = { src: string; ancho: number; alto: number; texto?: string };
 
 export type Question = {
   id: number; numero: number; curso: string; tema: string; dificultad: 1 | 2 | 3;
   captura: Capture; lectura: Capture | null;
+  /** Pregunta escrita: enunciado y alternativas en HTML propio, con las fórmulas de LaTeX ya convertidas. */
+  texto?: { e: string; o: string[] };
   clave: string; claveDudosa: boolean; solucion: string;
   // Campos que agrega la web al cargar el archivo del examen.
   key: number; options: number; examId: string; examName: string; type: ExamType;

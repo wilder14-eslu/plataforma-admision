@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useBank, useSession } from "@/components/session";
 import { newRun, runningKey } from "@/components/exam";
 import { TutorPermit } from "@/components/tutor-permit";
-import { Picture, Solution } from "@/components/ui";
+import { Reading, Solution, Statement } from "@/components/ui";
 import { STARTERS, reply, type Reply } from "@/lib/assistant";
 import { readLocal, writeLocal } from "@/lib/store";
 import { NOTICE, askTutor, tutorKey, type Permit, type TutorReply } from "@/lib/tutor";
@@ -61,5 +61,5 @@ function Tutor({ r }: { r: TutorReply }) {
 }
 function Shown({ q }: { q: Question }) {
   const [open, setOpen] = useState(false);
-  return <>{q.lectura && <Picture c={q.lectura} alt={`Texto de lectura, ${q.examName}`} />}<Picture c={q.captura} alt={`Pregunta ${q.numero}, ${q.examName}`} />{open ? <Solution q={q} /> : <button onClick={() => setOpen(true)}>Ver la solución</button>}</>;
+  return <>{q.lectura && <Reading q={q} />}<Statement q={q} options />{open ? <Solution q={q} /> : <button onClick={() => setOpen(true)}>Ver la solución</button>}</>;
 }

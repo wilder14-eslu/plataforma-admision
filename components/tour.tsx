@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { TOUR, type Stage } from "@/lib/guide";
 import { readLocal, writeLocal } from "@/lib/store";
@@ -17,7 +18,19 @@ export const find = (names: string[]) => all(names).find((e) => e.getBoundingCli
 const sheet = () => document.querySelector<HTMLDialogElement>(".sheet-menu");
 
 type Place = { x: number; y: number; w: number; h: number; top: number; left: number; arrow: string | null };
-const GAP = 54, M = 12;
+const GAP = 44, M = 12;
+/** Zona que se resalta. Si la parte es muy alta, solo sus primeros elementos: el cuadro acompaña a la página, no la tapa. */
+function spot(e: HTMLElement): DOMRect {
+  const full = e.getBoundingClientRect(), cap = innerHeight * 0.4, join = (a: DOMRect, b: DOMRect) => { const x = Math.min(a.left, b.left), y = Math.min(a.top, b.top); return new DOMRect(x, y, Math.max(a.right, b.right) - x, Math.max(a.bottom, b.bottom) - y); };
+  for (let k: Element = e, r = full; r.height > cap; ) {
+    const kids = [...k.children].filter((c) => c.getBoundingClientRect().height > 0); let b: DOMRect | null = null;
+    for (const c of kids) { const u: DOMRect = b ? join(b, c.getBoundingClientRect()) : c.getBoundingClientRect(); if (u.height > cap) break; b = u; }
+    if (b) return b.height < 32 ? new DOMRect(full.left, full.top, full.width, cap) : b;
+    if (!kids.length) return new DOMRect(full.left, full.top, full.width, cap);
+    k = kids[0]; r = k.getBoundingClientRect();
+  }
+  return full;
+}
 /** Ubica la tarjeta al lado del punto señalado sin taparlo y traza la flecha entre los dos. */
 function layout(r: DOMRect, W: number, H: number): Place {
   const vw = innerWidth, vh = innerHeight, p = 6, x = Math.max(4, r.left - p), y = Math.max(4, r.top - p), w = Math.min(vw - 4, r.right + p) - x;
@@ -50,7 +63,7 @@ export function Walk({ stages, intro, done, onClose }: { stages: Stage[]; intro?
   const close = useCallback(() => { document.documentElement.classList.remove("touring"); if (sheet()?.open) sheet()!.close(); box.current?.close(); scrollTo({ top: 0, behavior: "instant" as ScrollBehavior }); onClose(); }, [onClose]);
   // Si cambia de apartado con el recorrido abierto, no debe quedar nada a medias.
   useLayoutEffect(() => { if (!box.current?.open) box.current?.showModal(); return () => { document.documentElement.classList.remove("touring"); if (sheet()?.open) sheet()!.close(); }; }, []);
-  const place = useCallback(() => { const e = stop && find(stop.at), c = card.current; setAt(e && c ? layout(e.getBoundingClientRect(), c.offsetWidth, c.offsetHeight) : null); }, [stop]);
+  const place = useCallback(() => { const e = stop && find(stop.at), c = card.current; setAt(e && c ? layout(spot(e), c.offsetWidth, c.offsetHeight) : null); }, [stop]);
   useLayoutEffect(() => {
     if (!stop) return;
     // Espacio extra al final, para que lo último de la página o del Menú también pueda subir.
@@ -59,7 +72,15 @@ export function Walk({ stages, intro, done, onClose }: { stages: Stage[]; intro?
     let e = find(stop.at); const menu = sheet();
     if (!e && menu && !menu.open) { menu.showModal(); box.current?.close(); box.current?.showModal(); e = find(stop.at); }
     else if (e && menu?.open && !menu.contains(e)) { menu.close(); e = find(stop.at); }
-    if (e && !e.closest(".dock,.side")) e.scrollIntoView({ block: (innerHeight - e.offsetHeight) / 2 < (card.current?.offsetHeight ?? 260) + GAP + M ? "start" : "center", behavior: "instant" as ScrollBehavior });
+    if (e && !e.closest(".dock,.side")) {
+      // La página se mueve solo si hace falta para que quepan la zona y el cuadro.
+      const r = spot(e), room = (card.current?.offsetHeight ?? 220) + GAP + M;
+      const dock = document.querySelector(".dock")?.getBoundingClientRect(), floor = (dock?.height ? dock.top : innerHeight) - M;
+      if (r.top < M || r.bottom > floor || (r.bottom + room > innerHeight && r.top < room)) {
+        e.scrollIntoView({ block: "start", behavior: "instant" as ScrollBehavior });
+        const free = innerHeight - spot(e).height - room; if (free > 40 && !menu?.open) scrollBy({ top: -Math.min(90, free / 2), behavior: "instant" as ScrollBehavior });
+      }
+    }
     place(); go.current?.focus({ preventScroll: true });
     addEventListener("resize", place); addEventListener("scroll", place, { passive: true, capture: true });
     return () => { removeEventListener("resize", place); removeEventListener("scroll", place, { capture: true }); };
@@ -67,16 +88,17 @@ export function Walk({ stages, intro, done, onClose }: { stages: Stage[]; intro?
 
   const end = i === stops.length - 1, last = end && stage === list.length - 1, many = list.length > 1;
   const next = () => (last ? close() : setPos(end ? [stage + 1, 0] : [stage, i + 1])), back = () => setPos(i ? [stage, i - 1] : [stage - 1, list[stage - 1].stops.length - 1]);
-  return <dialog ref={box} className={"tour" + (stop && at ? "" : " mid")} aria-labelledby="recorrido" onCancel={(e) => { e.preventDefault(); close(); }}>
+  // Se dibuja en la raíz de la página: así ningún encabezado o caja que lo contenga puede recortarlo.
+  return createPortal(<dialog ref={box} className={"tour" + (stop && at ? "" : " mid")} onClick={(e) => { if (!many && e.target === e.currentTarget) close(); }} aria-labelledby="recorrido" onCancel={(e) => { e.preventDefault(); close(); }}>
     {stop && at && <><i className="hole" style={{ left: at.x, top: at.y, width: at.w, height: at.h }} />{at.arrow && <svg className="arrow" aria-hidden="true" key={at.arrow}><path d={at.arrow} /></svg>}</>}
     <div ref={card} className="tip" style={stop && at ? { top: at.top, left: at.left } : undefined}>
-      {stop ? <><p className="mut sm">{many && `Etapa ${stage + 1} de ${list.length}: ${list[stage].name.toLowerCase()}. `}Paso {i + 1} de {stops.length}{many && "."}</p><h2 id="recorrido">{stop.title}</h2>
+      {stop ? <><p className="count"><span aria-hidden="true">{stops.map((x, k) => <i key={x.title} className={k <= i ? "on" : ""} />)}</span>{many ? `Etapa ${stage + 1} de ${list.length}: ${list[stage].name.toLowerCase()}` : <span className="vh">Paso {i + 1} de {stops.length}</span>}</p><h2 id="recorrido">{stop.title}</h2>
         {"text" in stop ? <p>{stop.text}</p> : <><p><b>Qué encuentras:</b> {stop.find}</p><p><b>Para qué sirve:</b> {stop.use}</p></>}
-        <div className="row">{!(last && !many) && <button type="button" onClick={close}>{end ? "Terminar" : "Saltar"}</button>}<span style={{ flex: 1 }} />{(stage > 0 || i > 0) && <button type="button" onClick={back}>Atrás</button>}<button type="button" ref={go} className="go" onClick={next}>{last ? done : end ? `Etapa ${stage + 2}` : "Siguiente"}</button></div></>
-      : <><h2 id="recorrido">{intro}</h2><p>Este recorrido te muestra, en {list.length} etapas cortas, qué hay en cada parte y cómo te ayuda a preparar tu examen. Puedes terminarlo cuando quieras.</p>
+        <div className="row">{(many || !last) && <button type="button" onClick={close}>{!many ? done : end ? "Terminar" : "Saltar"}</button>}<span style={{ flex: 1 }} />{(stage > 0 || i > 0) && <button type="button" className="back" aria-label="Atrás" onClick={back}>‹</button>}<button type="button" ref={go} className="go" onClick={next}>{last ? done : end ? `Etapa ${stage + 2}` : "Siguiente"}</button></div></>
+      : <><h2 id="recorrido">{intro}</h2><p>Tu camino a la universidad empieza aquí. Mira en {list.length} etapas cortas cómo Cumbre te ayuda a prepararte.</p>
         <div className="row"><button type="button" className="go" autoFocus onClick={() => setPos([0, 0])}>Ver el recorrido</button><button type="button" onClick={close}>Empezar sin verlo</button></div><p className="mut sm">Para verlo otra vez, búscalo en el menú.</p></>}
     </div>
-  </dialog>;
+  </dialog>, document.body);
 }
 
 /** Recorrido de Inicio. La bienvenida sale sola una vez y se puede saltar; después se abre cuando el alumno lo pide. */

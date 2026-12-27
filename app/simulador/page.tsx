@@ -1,4 +1,5 @@
 "use client";
+import { PageHead } from "@/components/page-head";
 import { Guide } from "@/components/guide";
 import { useCallback, useEffect, useState } from "react";
 import type { Attempt, ExamType, Mode } from "@/lib/types";
@@ -28,10 +29,10 @@ export default function Simulator() {
   if (!bank) return <p role="status">Cargando preguntas...</p>;
   if (run) return <Exam key={run.id} start={run} bank={bank} user={user} onEnd={onEnd} />;
   if (report) return <><p><button onClick={() => { setReport(null); scrollTo(0, 0); }}>Volver al simulador</button></p><Report h={report} bank={bank} history={s.history} onPractice={(ids) => begin(newRun(report.type, "PRACTICA", ids))} /></>;
+  const solved = new Set(s.history.flatMap((h) => h.answers).filter((x) => x.a !== null && bank.by.has(x.n)).map((x) => x.n)).size;
   const start = (mode: Mode, ids: number[]) => begin(newRun(type, mode, ids));
   return <>
-    <h1>Practicar</h1>
-    <Guide id="practicar" />
+    <PageHead at="/simulador" title="Practicar" lead="Resuelve preguntas que ya salieron y descubre qué te falta antes del examen." fact={{ n: solved, of: bank.list.length, text: "preguntas resueltas" }}><Guide id="practicar" /></PageHead>
     {saved && <div className="pen"><p>Dejaste un {saved.mode === "SIMULACRO" ? "simulacro" : "ejercicio"} a medias: {Object.keys(saved.a).length} de {saved.ids.length} respondidas.</p><button onClick={() => begin(saved)}>Continuar</button><button onClick={() => { writeLocal(runningKey(user), null); setSaved(null); }}>Descartar</button></div>}
     <Setup key={type} type={type} setType={setType} bank={bank} onStart={start} />
   </>;

@@ -1,4 +1,5 @@
 "use client";
+import { PageHead } from "@/components/page-head";
 import { Guide } from "@/components/guide";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -20,9 +21,7 @@ export default function PlanPage() {
   const left = P.exam ? daysBetween(hoy, day(P.exam)) : null, hours = Math.round((P.days.length * P.minutes) / 6) / 10;
   const begin = (o: Session) => { writeLocal(runningKey(s.user!.id), newRun(type, o.kind === "sim" ? "SIMULACRO" : "PRACTICA", sessionQuestions(o, type, bank!.list, bank!.by, s.history), o.date)); router.push("/simulador?empezar=1"); };
   return <>
-    <h1>Mi plan de estudio</h1>
-    <p className="mut" style={{ maxWidth: "62ch", marginTop: 8 }}>Elige cuándo puedes estudiar. Cada semana el plan da más sesiones a los cursos que pesan más en el examen y en los que más fallas.</p>
-    <Guide id="plan" />
+    <PageHead at="/plan" title="Mi plan de estudio" lead="Di cuándo puedes estudiar. El plan da más sesiones a los cursos que más pesan y a los que más te cuestan." fact={saved && P.days.length ? { n: P.done.filter((d) => +day(d) >= +monday(hoy)).length, of: P.days.length, text: "sesiones hechas esta semana" } : null}><Guide id="plan" /></PageHead>
     <Chips label="Examen" items={Object.values(EXAMS).map((e) => e.name)} isOn={(x) => x === EXAMS[type].name} onPick={(x) => { setType(x === EXAMS.UNASAM.name ? "UNASAM" : "BECA18"); setOffset(0); }} />
     <div className="grid3" data-tour="fecha">
       <label>Fecha del examen<input type="date" value={P.exam ?? ""} onChange={(e) => { setOffset(0); change({ exam: e.target.value || null }); }} /></label>

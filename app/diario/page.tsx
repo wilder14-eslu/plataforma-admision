@@ -1,4 +1,5 @@
 "use client";
+import { PageHead } from "@/components/page-head";
 import { Guide } from "@/components/guide";
 import { useState } from "react";
 import Link from "next/link";
@@ -21,10 +22,8 @@ export default function Daily() {
   if (F.error || B.error) return <><h1>Práctica diaria</h1><p className="not">No se pudieron cargar los ejercicios. <button onClick={() => { F.retry(); B.retry(); }}>Intentar otra vez</button></p></>;
   if (!F.bank || !B.bank) return <p role="status">Cargando ejercicios...</p>;
   return <>
-    <h1>Práctica diaria</h1>
-    <p className="mut" style={{ marginTop: 8, maxWidth: "62ch" }}>Elige cursos, día y hora. Cuando llegue el momento, el bot te envía los ejercicios y, después de que le digas si lo lograste, la resolución.</p>
+    <PageHead at="/diario" title="Práctica diaria" lead="Unos pocos ejercicios cada día. Tú eliges el curso y la hora." fact={next.length + due.length ? { n: next.length + due.length, text: next.length + due.length === 1 ? "práctica por resolver" : "prácticas por resolver" } : null}><Guide id="diario" /></PageHead>
     {hasBackend && SITE.whatsapp && <div className="row" style={{ margin: "14px 0" }}><span>¿Prefieres resolver en un chat?</span><Link className="btn" href="/whatsapp" prefetch={false}>Usar el bot de WhatsApp</Link></div>}
-    <Guide id="diario" />
     {/* Se fija la práctica abierta para que no cambie al terminarla. */}
     {now && <DailyChat key={now.id} task={now} bank={B.bank} onClose={() => { setOpen(null); scrollTo(0, 0); }} pin={() => setOpen(now)} />}
     <div className="home" style={{ marginTop: 28 }}>

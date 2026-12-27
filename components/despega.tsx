@@ -1,4 +1,5 @@
 "use client";
+import { PageHead } from "@/components/page-head";
 import { useEffect, useState } from "react";
 import { BECAS, STATE, becaCalendar, becaGoogle, nextDate, stateOf, type Beca, type Me, type State } from "@/lib/becas";
 import { Guide } from "./guide";
@@ -12,12 +13,14 @@ export function Despega() {
   // La fecha se lee en el navegador: la página se genera una sola vez y los días que faltan cambian a diario.
   const [now, setNow] = useState(0);
   useEffect(() => { setNow(Date.now()); }, []);
-  if (!now) return <p role="status">Cargando las becas...</p>;
+  const lead = "Becas para estudiar aunque el dinero no alcance, con requisitos claros, fechas y su web oficial.";
+  if (!now) return <><PageHead at="/despega" title="Despega" lead={lead} /><p role="status">Cargando las becas...</p></>;
+  const open = BECAS.filter((b) => stateOf(b, now) === "abierta").length;
   const list = [...BECAS].sort((a, b) => ORDER.indexOf(stateOf(a, now)) - ORDER.indexOf(stateOf(b, now)) || (nextDate(a, now)?.n ?? 0) - (nextDate(b, now)?.n ?? 0));
   const first = list.find((b) => stateOf(b, now) === "abierta") ?? list.find((b) => stateOf(b, now) === "pronto");
   return <>
-    {first && <div className="pen" style={{ marginTop: 20 }}><h2>{first.name}: {nextDate(first, now)!.text.toLowerCase()}</h2><p>{first.pitch}</p><a className="btn go" href={`#${first.id}`} onClick={() => document.getElementById(first.id)?.setAttribute("open", "")}>Ver requisitos</a></div>}
-    <Guide id="despega" />
+    <PageHead at="/despega" title="Despega" lead={lead} fact={open ? { n: open, of: BECAS.length, text: open === 1 ? "beca con postulación abierta" : "becas con postulación abierta" } : { n: BECAS.length, text: "becas para revisar" }}><Guide id="despega" /></PageHead>
+    {first && <div className="pen"><h2>{first.name}: {nextDate(first, now)!.text.toLowerCase()}</h2><p>{first.pitch}</p><a className="btn go" href={`#${first.id}`} onClick={() => document.getElementById(first.id)?.setAttribute("open", "")}>Ver requisitos</a></div>}
     <div data-tour="verificar"><Checker now={now} /></div>
     <h2 className="h">Todas las oportunidades</h2>
     <div className="becas" data-tour="becas">{list.map((b) => <Card key={b.id} b={b} now={now} />)}</div>

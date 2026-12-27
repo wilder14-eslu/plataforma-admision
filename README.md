@@ -114,6 +114,7 @@ El intervalo del 80 % contuvo el resultado en el 78.1 % de los casos.
 | **Interacción** | Pistas, alternativas que se tachan, respuesta inmediata en las prácticas, deslizar para cambiar de pregunta, atajos de teclado, aviso de preguntas sin responder y mapa de resultados que abre cada solución |
 | **Guía de uso** | Bienvenida, recorrido en tres etapas y lista de primeros pasos. En cada apartado, cuadros con flechas explican una sola vez cómo usarlo, y se pueden repetir |
 | **Portada y difusión** | Aciertos que pidió cada carrera, reto por enlace con las mismas preguntas y tarjeta del resultado para compartir. No incluyen el nombre del estudiante |
+| **Diseño** | Un mismo paisaje, el Huascarán con un camino de respuestas, en la portada y en cada apartado. El camino se marca según el avance del estudiante |
 | **Pronóstico, plan y mapa de temas** | Cálculo en el navegador, con pruebas automáticas |
 | **Despega** | Buscador de becas con requisitos, fechas y web oficial |
 | **Tutor con IA** | Búsqueda en el material, Amazon Bedrock y citas de la fuente |

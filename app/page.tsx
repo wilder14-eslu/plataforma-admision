@@ -1,4 +1,5 @@
 "use client";
+import { PageHead } from "@/components/page-head";
 import { FirstSteps, Tour } from "@/components/tour";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -43,9 +44,8 @@ export default function Home() {
     { name: "Programa tu práctica diaria", text: "Elige un curso y una hora. Unos pocos ejercicios cada día ayudan más que muchos en uno solo.", done: s.tasks.length > 0, action: <Link className="btn" href="/diario" prefetch={false}>Programar</Link> },
   ];
   return <>
-    <h1>Hola, {s.profile!.nombre}</h1>
-    {left !== null && left > 0 && <p className="mut" style={{ marginTop: 8 }}>Faltan {left} días para el examen.{plan!.days.length > 0 && ` Esta semana llevas ${weekDone} de ${plan!.days.length} sesiones.`}</p>}
-    {streak.weeks > 1 ? <p style={{ marginTop: 8 }}><b>Llevas {streak.weeks} semanas seguidas practicando.</b>{!streak.thisWeek && " Haz una práctica esta semana para sumar otra."}</p> : streak.weeks === 1 && !streak.thisWeek ? <p style={{ marginTop: 8 }}>Practicaste la semana pasada. Haz una práctica esta semana y serán 2 seguidas.</p> : null}
+    <PageHead at="/" title={`Hola, ${s.profile!.nombre}`} lead={left !== null && left > 0 ? `Faltan ${left} días para el examen.${plan!.days.length > 0 ? ` Esta semana llevas ${weekDone} de ${plan!.days.length} sesiones.` : ""}` : "Cada pregunta que resuelves te acerca a tu meta."} fact={P.ready ? { n: P.points(P.p), of: goal, text: `puntos: tu pronóstico frente a tu meta` } : { n: P.used.length, of: 4, text: "simulacros para ver tu pronóstico" }}>
+      {streak.weeks > 1 ? <p><b>Llevas {streak.weeks} semanas seguidas practicando.</b>{!streak.thisWeek && " Haz una práctica esta semana para sumar otra."}</p> : streak.weeks === 1 && !streak.thisWeek ? <p>Practicaste la semana pasada. Haz una práctica esta semana y serán 2 seguidas.</p> : null}</PageHead>
     <Tour user={s.user!.id} name={s.profile!.nombre} fresh={!s.history.length} />
     {/* Una sola acción principal: lo que conviene hacer ahora. */}
     <div className="pen" data-tour="hoy">{saved

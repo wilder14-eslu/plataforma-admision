@@ -1,4 +1,5 @@
 "use client";
+import { PageHead } from "@/components/page-head";
 import { Guide } from "@/components/guide";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -7,6 +8,7 @@ import { useBank, useSession } from "@/components/session";
 import { newRun, runningKey } from "@/components/exam";
 import { Compare } from "@/components/compare";
 import { Report } from "@/components/report";
+import { topicMap } from "@/lib/topics";
 import { TopicMap } from "@/components/topic-map";
 import { Bar, Chips } from "@/components/ui";
 import { EXAMS, pct } from "@/lib/exams";
@@ -20,10 +22,10 @@ export default function Progress() {
   if (!bank) return <p role="status">Cargando tu progreso...</p>;
   const practice = (ids: number[]) => { writeLocal(runningKey(s.user!.id), newRun(type, "PRACTICA", ids)); router.push("/simulador?empezar=1"); };
   if (open) return <><p><button onClick={() => { setOpen(null); scrollTo(0, 0); }}>Volver a mi progreso</button></p><Report h={open} bank={bank} history={s.history} onPractice={practice} /></>;
+  const topics = topicMap(bank.list, mine), well = topics.filter((t) => t.state === "dominado" || t.state === "bien").length;
   const answers = mine.flatMap((h) => h.answers).filter((x) => bank.by.get(x.n) && !bank.by.get(x.n)!.claveDudosa);
   return <>
-    <h1>Mi progreso</h1>
-    <Guide id="progreso" />
+    <PageHead at="/progreso" title="Mi progreso" lead="Mira cuánto avanzaste y qué te conviene reforzar." fact={{ n: well, of: topics.length, text: "temas en los que vas bien" }}><Guide id="progreso" /></PageHead>
     <Chips label="Examen" items={Object.values(EXAMS).map((e) => e.name)} isOn={(x) => x === EXAMS[type].name} onPick={(x) => setType(x === EXAMS.UNASAM.name ? "UNASAM" : "BECA18")} />
     {!mine.length ? <p>Todavía no tienes resultados de {EXAMS[type].name}. Rinde un simulacro corto para empezar a medir tu avance.</p> : <>
       <div data-tour="comparar"><Compare type={type} bank={bank} history={s.history} est={null} /></div>

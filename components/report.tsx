@@ -6,6 +6,7 @@ import { EXAMS, LETTERS, LEVELS, clock, pct, pick } from "@/lib/exams";
 import { groupBy, score, wilson, type Group } from "@/lib/stats";
 import { Bar, Chips, Reading, Solution, Statement } from "./ui";
 import { Compare } from "./compare";
+import { PageHead } from "./page-head";
 import { ShareResult } from "./share-result";
 
 const topicOf = (q: Question) => (q.curso === "Comprensión lectora" ? "Lectura: " + q.tema.toLowerCase() : q.tema);
@@ -24,7 +25,7 @@ export function Report({ h, bank, history, onPractice, guest }: { guest?: boolea
   const list = (a: Group[], empty: string) => (a.length ? <ul>{a.slice(0, 6).map((x) => <li key={x.k}><b>{x.k}</b>: {x.ok} de {x.n}{x.n < 4 && <span className="mut"> (pocas preguntas)</span>}</li>)}</ul> : <p style={{ marginTop: 10 }}>{empty}</p>);
   const bars = (a: Group[]) => a.map((x) => <Bar key={x.k} name={x.k} to={x.p} text={`${x.ok} de ${x.n}, ${pct(x.p)}`} />);
   return <>
-    <h1>{title}</h1>
+    <PageHead at="/progreso" title={title} lead={s.ok / N >= 0.7 ? "Buen ritmo: sigue así." : "Cada error te muestra qué repasar."} share={s.ok / N} />
     <div className="kp">
       <div><b>{pct(s.ok / N)}</b>{s.ok} aciertos de {s.n}<br /><span className="sm mut">Rango probable de tu nivel: {pct(lo)} a {pct(hi)}</span></div>
       <div><b>{s.points}/{s.max}</b>puntos: +{X.ok} por acierto{X.no > 0 && `, -${X.no} por error`}</div>

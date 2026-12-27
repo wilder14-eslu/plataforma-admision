@@ -1,4 +1,5 @@
 "use client";
+import { PageHead } from "@/components/page-head";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Attempt, ExamType, Mode } from "@/lib/types";
@@ -34,14 +35,12 @@ export function Trial() {
     <Report h={report} bank={bank} history={[]} guest onPractice={(ids) => start("PRACTICA", ids, report.type)} />
   </>;
   if (dare) return <>
-    <h1>Te retaron: ¿puedes superar {dare.ok} de {dare.ids.length}?</h1>
-    <p className="mut" style={{ marginTop: 10, maxWidth: 640 }}>Son las mismas {dare.ids.length} preguntas de {EXAMS[dare.type].name} que resolvió quien te envió el enlace. No necesitas cuenta. Ten papel y lápiz.</p>
+    <PageHead at="/simulador" title="Te retaron. ¿Puedes superarlo?" lead={`Son las mismas ${dare.ids.length} preguntas de ${EXAMS[dare.type].name} que resolvió quien te envió el enlace. No necesitas cuenta.`} fact={{ n: dare.ok, of: dare.ids.length, text: "aciertos por superar" }} />
     {bank && !fair ? <p>Este enlace está incompleto. <button onClick={() => setDare(null)}>Probar otras 10 preguntas</button></p>
-      : <div className="row"><button className="go" disabled={!bank} onClick={() => start("SIMULACRO", same, dare.type)}>{bank ? "Aceptar el reto" : "Cargando preguntas..."}</button><span className="mut">Tienes {Math.round((dare.ids.length * EXAMS[dare.type].seconds) / 60)} minutos.</span></div>}
+      : <div className="row"><button className="go" disabled={!bank} onClick={() => start("SIMULACRO", same, dare.type)}>{bank ? "Aceptar el reto" : "Cargando preguntas..."}</button><span className="mut">Tienes {Math.round((dare.ids.length * EXAMS[dare.type].seconds) / 60)} minutos. Ten papel y lápiz.</span></div>}
   </>;
   return <>
-    <h1>Mide cómo estás, sin crear cuenta</h1>
-    <p className="mut" style={{ marginTop: 10, maxWidth: 640 }}>Son 10 preguntas que ya salieron en el examen, de varios cursos. Al terminar ves tu puntaje, en qué te fue mejor y la solución de cada una.</p>
+    <PageHead at="/simulador" title="Mide cómo estás, sin crear cuenta" lead="Son 10 preguntas de varios cursos. Al terminar ves tu puntaje, en qué te fue mejor y la solución de cada una." />
     {inside && <p>Ya tienes una cuenta abierta. Para que cuente en tu progreso, <Link href="/simulador" prefetch={false}>practica desde aquí</Link>.</p>}
     {saved && <div className="pen"><p>Dejaste un simulacro a medias: {Object.keys(saved.a).length} de {saved.ids.length} respondidas.</p><button onClick={() => begin(saved)}>Continuar</button><button onClick={() => { writeLocal(runningKey(GUEST), null); setSaved(null); }}>Descartar</button></div>}
     <Chips label="Examen" items={Object.values(EXAMS).map((e) => e.name)} isOn={(x) => x === EXAMS[type].name} onPick={(x) => setType(x === EXAMS.UNASAM.name ? "UNASAM" : "BECA18")} />

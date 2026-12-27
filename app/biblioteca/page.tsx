@@ -1,4 +1,5 @@
 "use client";
+import { PageHead } from "@/components/page-head";
 import { Guide } from "@/components/guide";
 import { useEffect, useRef, useState } from "react";
 import type { Note } from "@/lib/types";
@@ -18,8 +19,7 @@ export default function Library() {
     Promise.all([store!.notes(), store!.reading()]).then(([n, r]) => { setNotes(n); keep(r); }, () => { asked.current = false; setError("No se pudieron cargar tus notas. Revisa tu conexión y vuelve a abrirlas."); });
   };
   return <>
-    <h1>Biblioteca</h1><p className="mut" style={{ marginTop: 8 }}>Un solucionario por examen, con la captura de cada pregunta. Anota lo que quieras recordar y en qué página te quedaste.</p>
-    <Guide id="biblioteca" />
+    <PageHead at="/biblioteca" title="Biblioteca" lead="Entiende cómo se resuelve cada pregunta, con un solucionario por examen." fact={{ n: BOOKS.length, text: "solucionarios para leer o descargar" }}><Guide id="biblioteca" /></PageHead>
     {error && <p className="not" role="alert">{error}</p>}
     <Offline />
     <h2 className="h">Solucionarios</h2>

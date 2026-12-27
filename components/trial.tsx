@@ -9,6 +9,7 @@ import { Chips } from "./ui";
 import { EXAMS, pick, real } from "@/lib/exams";
 import { keepGuest } from "@/lib/guest";
 import { writeLocal } from "@/lib/store";
+import { readChallenge, type Challenge } from "@/lib/challenge";
 
 const GUEST = "invitado";
 /** Simulacro de 10 preguntas sin cuenta. No consulta la base: todo ocurre en el equipo. */
@@ -16,7 +17,11 @@ export function Trial() {
   const s = useSession(), inside = s.status === "in";
   const [type, setType] = useState<ExamType>("UNASAM"), [run, setRun] = useState<Running | null>(null), [saved, setSaved] = useState<Running | null>(null), [report, setReport] = useState<Attempt | null>(null);
   const { bank, error, retry } = useBank(run?.type ?? report?.type ?? type);
-  useEffect(() => { setSaved(loadRunning(GUEST)); }, []);
+  const [dare, setDare] = useState<Challenge | null>(null);
+  useEffect(() => { const c = readChallenge(location.search); if (c) { setDare(c); setType(c.type); } else setSaved(loadRunning(GUEST)); }, []);
+  // Solo preguntas que existen en el banco: el enlace puede venir editado.
+  const same = dare && bank && type === dare.type ? dare.ids.filter((n) => bank.by.has(n)) : [], fair = !!dare && same.length === dare.ids.length;
+  const mine = dare && report && report.answers.length === dare.ids.length && dare.ids.every((n, i) => report.answers[i].n === n) ? report.answers.filter((x) => x.a === bank?.by.get(x.n)?.key).length : null;
   const begin = (r: Running) => { setReport(null); setSaved(null); setType(r.type); setRun(r); scrollTo(0, 0); };
   const onEnd = useCallback((a: Attempt) => { setRun(null); setReport(a); if (a.mode === "SIMULACRO") keepGuest(a); scrollTo(0, 0); }, []);
   const start = (mode: Mode, ids: number[], t = type) => begin(newRun(t, mode, ids));
@@ -24,8 +29,15 @@ export function Trial() {
   if (error) return <><h1>No se pudieron cargar las preguntas</h1><p>Revisa tu conexión a internet.</p><button className="go" onClick={retry}>Intentar otra vez</button></>;
   if (run && bank) return <Exam key={run.id} start={run} bank={bank} user={GUEST} onEnd={onEnd} />;
   if (report && bank) return <>
+    {mine !== null && <div className="duel" role="status"><p><b>{mine}</b>Tú</p><p><b>{dare!.ok}</b>Quien te retó</p><h2>{mine > dare!.ok ? "Ganaste el reto" : mine === dare!.ok ? "Empataron" : "Esta vez te ganaron"}</h2></div>}
     {!inside && <div className="pen"><h2>Guarda este resultado</h2><p>Con una cuenta gratis ves tu avance, tu pronóstico y un plan según tus errores. Si la creas hoy en este equipo, tu simulacro pasa a tu cuenta.</p><Link className="btn go" href="/?crear=1" prefetch={false}>Crear mi cuenta</Link></div>}
     <Report h={report} bank={bank} history={[]} guest onPractice={(ids) => start("PRACTICA", ids, report.type)} />
+  </>;
+  if (dare) return <>
+    <h1>Te retaron: ¿puedes superar {dare.ok} de {dare.ids.length}?</h1>
+    <p className="mut" style={{ marginTop: 10, maxWidth: 640 }}>Son las mismas {dare.ids.length} preguntas de {EXAMS[dare.type].name} que resolvió quien te envió el enlace. No necesitas cuenta. Ten papel y lápiz.</p>
+    {bank && !fair ? <p>Este enlace está incompleto. <button onClick={() => setDare(null)}>Probar otras 10 preguntas</button></p>
+      : <div className="row"><button className="go" disabled={!bank} onClick={() => start("SIMULACRO", same, dare.type)}>{bank ? "Aceptar el reto" : "Cargando preguntas..."}</button><span className="mut">Tienes {Math.round((dare.ids.length * EXAMS[dare.type].seconds) / 60)} minutos.</span></div>}
   </>;
   return <>
     <h1>Mide cómo estás, sin crear cuenta</h1>

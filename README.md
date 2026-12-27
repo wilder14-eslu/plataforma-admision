@@ -6,7 +6,7 @@
 
 Cumbre es una plataforma web para prepararse para el examen de admisión de la UNASAM (Área A, Ingenierías) y para Beca 18. La diseñé, la construí y la publiqué con una condición: **que funcione sin pagar servicios**.
 
-![Pantalla de inicio de Cumbre](docs/img/pantalla_inicio.png)
+![Portada de Cumbre](docs/img/pantalla_portada.png)
 
 ## El problema
 
@@ -37,6 +37,8 @@ Un estudiante de Áncash que postula a la UNASAM encuentra exámenes pasados en 
 
 ![Despega, el buscador de becas](docs/img/pantalla_despega.png)
 
+![Inicio del estudiante, con su siguiente paso y su meta](docs/img/pantalla_inicio.png)
+
 | Recorrido de bienvenida | Indicaciones dentro de cada apartado |
 |---|---|
 | ![Recorrido guiado para quien entra por primera vez](docs/img/pantalla_recorrido.png) | ![Cuadro con flecha que explica cómo armar el plan](docs/img/pantalla_guia_plan.png) |
@@ -54,7 +56,7 @@ Casi todo se calcula en el navegador y las páginas son estáticas. Solo el tuto
 | **Datos** | PostgreSQL 17, 14 tablas con reglas por fila, 5 migraciones versionadas |
 | **IA y modelado** | Regresión bayesiana, RAG con BM25, Amazon Bedrock |
 | **Integraciones** | API de WhatsApp de Meta, calendario, Better Auth |
-| **Publicación** | GitHub y AWS Amplify Gen 3, con 17 pruebas automáticas antes de publicar |
+| **Publicación** | GitHub y AWS Amplify Gen 3, con 18 pruebas automáticas antes de publicar |
 
 ## Decisiones de producto
 
@@ -111,12 +113,13 @@ El intervalo del 80 % contuvo el resultado en el 78.1 % de los casos.
 | **Simulador** | Examen completo, práctica por tema, repaso de errores y simulacro sin cuenta |
 | **Interacción** | Pistas, alternativas que se tachan, respuesta inmediata en las prácticas, deslizar para cambiar de pregunta, atajos de teclado, aviso de preguntas sin responder y mapa de resultados que abre cada solución |
 | **Guía de uso** | Bienvenida, recorrido en tres etapas y lista de primeros pasos. En cada apartado, cuadros con flechas explican una sola vez cómo usarlo, y se pueden repetir |
+| **Portada y difusión** | Aciertos que pidió cada carrera, reto por enlace con las mismas preguntas y tarjeta del resultado para compartir. No incluyen el nombre del estudiante |
 | **Pronóstico, plan y mapa de temas** | Cálculo en el navegador, con pruebas automáticas |
 | **Despega** | Buscador de becas con requisitos, fechas y web oficial |
 | **Tutor con IA** | Búsqueda en el material, Amazon Bedrock y citas de la fuente |
 | **Bot de WhatsApp** | Vinculación con código, práctica guiada y corrección automática, sobre la API de Meta |
 | **Uso sin conexión** | Exámenes guardados en el equipo y envío del avance al volver la señal |
-| **Calidad** | 17 pruebas que se ejecutan antes de cada publicación |
+| **Calidad** | 18 pruebas que se ejecutan antes de cada publicación |
 
 **Siguiente etapa:** un piloto con estudiantes de Áncash para medir si vuelven a practicar, si mejoran entre simulacros y qué tan cerca queda el pronóstico de su puntaje real.
 

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { challengeUrl, readChallenge, shareText } from "../lib/challenge.ts";
 import type { Attempt, Question } from "../lib/types.ts";
 import { chance, forecast, score } from "../lib/stats.ts";
 import { dueReview } from "../lib/review.ts";
@@ -78,4 +79,12 @@ test("los ejercicios de práctica no entran en simulacros ni cambian el peso de 
   const list = [q(1, "unasam-2026-i"), q(2, DRILLS), q(3, DRILLS)], t = topicMap(list, [])[0];
   assert.equal(real(list).length, 1); assert.equal(t.total, 3); assert.equal(t.exam, 1); assert.equal(t.weight, 0.5);
   assert.deepEqual(fullExams(list, "UNASAM"), []); assert.match(refOf(list[1]), /^Ejercicio de práctica 2/);
+});
+
+test("reto: el enlace conserva las preguntas y rechaza lo editado", () => {
+  const c = { type: "UNASAM" as const, ids: [2005, 19209, 13001], ok: 2 }, url = challengeUrl(c);
+  assert.deepEqual(readChallenge(new URL(url).search), c);
+  for (const x of ["", "?reto=u9-1jp", "?reto=x2-1jp", "?reto=u1-<script>", "?reto=u1-" + Array(21).fill("1jp").join(".")]) assert.equal(readChallenge(x), null, x);
+  const many = { id: "x", at: 0, type: "UNASAM", mode: "SIMULACRO", answers: Array.from({ length: 80 }, (_, i) => ({ n: i + 1, a: 0, s: 1 })) } as never;
+  assert.ok(shareText(many, 40).endsWith("/probar"));
 });

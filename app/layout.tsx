@@ -12,7 +12,7 @@ import { preconnect } from "react-dom";
 export const metadata: Metadata = {
   title: { default: "Cumbre: admisión UNASAM y Beca 18", template: "%s | Cumbre" },
   metadataBase: new URL(SITE.url),
-  openGraph: { type: "website", locale: "es_PE", siteName: SITE.name, images: [{ url: "/compartir.png", width: 1200, height: 630, alt: "Cumbre: practica gratis para la UNASAM y Beca 18" }] },
+  openGraph: { type: "website", locale: "es_PE", siteName: SITE.name, images: [{ url: "/compartir.png?v=2", width: 1200, height: 630, alt: "Cumbre: practica gratis para la UNASAM y Beca 18" }] },
   twitter: { card: "summary_large_image" },
   manifest: "/manifest.webmanifest",
   description: "Simulacros con preguntas reales, solucionario paso a paso y plan de estudio gratuito para UNASAM (Área A) y Beca 18.",

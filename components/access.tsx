@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "./session";
 import { DemoQuestion } from "./demo-question";
+import { CareerGoal } from "./career-goal";
+import { Climb } from "./climb";
 import { backend, hasBackend, wake } from "@/lib/backend";
 import { authError } from "@/lib/auth-errors";
 
@@ -41,14 +43,14 @@ export function Access() {
   }
 
   return (
-    <div className="auth">
+    <><div className="hero"><Climb /><div className="auth">
       <div>
-        <h1>Entrena con preguntas que ya salieron en el examen</h1>
-        <DemoQuestion />
-        <p style={{ marginTop: 22 }}><Link className="btn go" href="/probar" prefetch={false}>Probar 10 preguntas sin cuenta</Link></p>
-        <p style={{ marginTop: 22 }}>¿Buscas cómo pagar tus estudios? <Link href="/despega" prefetch={false}>Mira las becas abiertas</Link>, sin crear cuenta.</p>
+        <h1>Prepárate gratis para la UNASAM y Beca 18</h1>
+        <p className="lead">Practica con preguntas que ya salieron en el examen, entiende cada solución y mira cuánto te falta para tu carrera.</p>
+        <div className="row"><Link className="btn go" href="/probar" prefetch={false}>Probar 10 preguntas sin cuenta</Link><button type="button" onClick={() => { go("up"); document.getElementById("cuenta")?.scrollIntoView({ block: "center" }); }}>Crear mi cuenta</button></div>
+        <p className="proof"><b>1003</b> preguntas de <b>13</b> exámenes, con solución paso a paso</p>
       </div>
-      <div className="card">
+      <div className="card" id="cuenta">
         {sent ? <div role="status">
           <h2>Revisa tu correo</h2>
           <p style={{ marginTop: 10 }}>{sent.reset ? "Si hay una cuenta con ese correo, te llegará un enlace para cambiar la contraseña:" : "Enviamos un enlace para confirmar tu cuenta a:"} <b>{sent.email}</b></p>
@@ -71,6 +73,15 @@ export function Access() {
           {view === "up" && <p className="sm mut" style={{ margin: 0 }}>Si tienes menos de 14 años, la cuenta debe crearla tu madre, padre o tutor. No pedimos DNI ni dirección.</p>}
         </form>}
       </div>
-    </div>
+    </div></div>
+    <CareerGoal />
+    <section className="pitch"><div><h2>Esta ya salió. ¿La resuelves?</h2><DemoQuestion /></div>
+      <div><h2>Lo que tendrás para prepararte</h2><dl>
+        <div><dt>Simulacros con el tiempo real</dt><dd>Exámenes completos o de 10 preguntas, cuando tengas un rato libre.</dd></div>
+        <div><dt>Un plan según tus errores</dt><dd>Eliges tus días y el plan reparte los cursos.</dd></div>
+        <div><dt>Práctica sin internet</dt><dd>Guardas los exámenes con wifi y los resuelves después sin datos.</dd></div>
+        <div><dt>Becas con fechas y requisitos</dt><dd><Link href="/despega" prefetch={false}>Mira las becas</Link> sin crear cuenta.</dd></div>
+      </dl></div></section>
+    <section className="who"><p><b>Es gratis y no pide tarjeta.</b> La creó Wilder Espinoza Luna, estudiante de Estadística de San Marcos, para quienes postulan desde Áncash.</p></section></>
   );
 }

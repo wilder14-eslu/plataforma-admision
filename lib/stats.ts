@@ -1,7 +1,7 @@
 import type { Answer, Attempt, ExamType, Question } from "./types";
 import { EXAMS } from "./exams.ts";
 
-type By = Map<number, Question>;
+export type By = Map<number, Question>;
 export type Group = { k: string; n: number; ok: number; s: number; p: number };
 
 export function groupBy(answers: Answer[], by: By, key: (q: Question) => string): Group[] {
